@@ -11,6 +11,7 @@
                     <li class="mb-2"><a href="{{ route('subjects.index') }}">Subjects</a></li>
                     <li class="mb-2"><a href="{{ route('test-types.index') }}">Test Types</a></li>
                     <li class="mb-2"><a href="{{ route('mock-tests.index') }}">Mock Tests</a></li>
+                    <li class="mb-2"><a href="{{ route('typing') }}">Typing Practice</a></li>
                     <li class="mb-2"><a href="{{ route('search') }}">Search MCQs</a></li>
                 </ul>
             </div>
