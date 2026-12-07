@@ -1105,3 +1105,20 @@ a:hover { color: var(--sk-navy); }
 .sk-desc-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.15); }
 .sk-desc-btn:disabled { opacity: 0.35; cursor: default; }
 @media (max-width: 575.98px) { .sk-desc { --sk-desc-lines: 8; } }
+
+/* ---------- Typing practice ---------- */
+.sk-typing-levels { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.sk-typing-levels .sk-filter-chip { cursor: pointer; border: 1px solid var(--sk-border-dark); background: var(--sk-white); }
+.sk-typing-levels .sk-filter-chip.active { background: var(--sk-navy); color: var(--sk-white); border-color: var(--sk-navy); }
+.sk-typing-keys { margin-top: 0.75rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
+.sk-typing-key { background: var(--sk-warning-bg); color: var(--sk-text); border: 1px solid var(--sk-gold); border-radius: 6px; padding: 0.1rem 0.5rem; margin-right: 0.25rem; font-size: 0.95rem; }
+.sk-typing-box { position: relative; margin-top: 1rem; background: var(--sk-card); border: 1px solid var(--sk-border); border-radius: var(--sk-radius); padding: 1.25rem; cursor: text; }
+.sk-typing-box:focus-within { border-color: var(--sk-cyan); box-shadow: 0 0 0 3px rgba(0, 184, 212, 0.15); }
+.sk-typing-text { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 1.35rem; line-height: 2; color: var(--sk-text-muted); white-space: pre-wrap; word-break: break-word; }
+.sk-typing-text span.ok { color: var(--sk-success); }
+.sk-typing-text span.bad { color: var(--sk-error); background: var(--sk-error-bg); border-radius: 3px; }
+.sk-typing-text span.cur { color: var(--sk-text); border-bottom: 2px solid var(--sk-cyan); }
+.sk-typing-input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; resize: none; border: 0; cursor: text; }
+.sk-typing-result { margin-top: 1.5rem; padding: 1.25rem; background: var(--sk-success-bg); border-radius: var(--sk-radius); text-align: center; }
+.sk-typing-result h2 { font-size: 1.4rem; margin-bottom: 0.5rem; }
+@media (max-width: 575.98px) { .sk-typing-text { font-size: 1.1rem; } }

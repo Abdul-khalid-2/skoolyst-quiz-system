@@ -44,6 +44,7 @@ class PageController extends Controller {
             ['loc' => route('subjects.index'), 'priority' => '0.8', 'changefreq' => 'weekly'],
             ['loc' => route('test-types.index'), 'priority' => '0.8', 'changefreq' => 'weekly'],
             ['loc' => route('mock-tests.index'), 'priority' => '0.8', 'changefreq' => 'weekly'],
+            ['loc' => route('typing'), 'priority' => '0.6', 'changefreq' => 'monthly'],
             ['loc' => route('about'), 'priority' => '0.3', 'changefreq' => 'yearly'],
             ['loc' => route('privacy-policy'), 'priority' => '0.3', 'changefreq' => 'yearly'],
             ['loc' => route('terms'), 'priority' => '0.3', 'changefreq' => 'yearly'],
@@ -85,6 +86,8 @@ class PageController extends Controller {
     }
 
     public function about(): void { $this->view('pages.about'); }
+
+    public function typingPractice(): void { $this->view('pages.typing'); }
 
     public function home(): void {
         $subjects = Subject::allWithCounts();

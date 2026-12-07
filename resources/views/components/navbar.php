@@ -13,6 +13,7 @@
                 <li class="nav-item"><a class="nav-link {{ request()->routeIs('subjects.*') ? 'active' : '' }}" href="{{ route('subjects.index') }}">Subjects</a></li>
                 <li class="nav-item"><a class="nav-link {{ request()->routeIs('test-types.*') ? 'active' : '' }}" href="{{ route('test-types.index') }}">Test Types</a></li>
                 <li class="nav-item"><a class="nav-link {{ request()->routeIs('mock-tests.*') ? 'active' : '' }}" href="{{ route('mock-tests.index') }}">Mock Tests</a></li>
+                <li class="nav-item"><a class="nav-link {{ request()->routeIs('typing') ? 'active' : '' }}" href="{{ route('typing') }}">Typing</a></li>
             </ul>
             <div class="d-flex align-items-center gap-2">
                 <input type="text" class="sk-search-box d-none d-lg-inline-block" placeholder="Search MCQs..." />
