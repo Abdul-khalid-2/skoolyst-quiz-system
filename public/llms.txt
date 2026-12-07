@@ -1,0 +1,38 @@
+# Skoolyst MCQs
+
+> Skoolyst MCQs (https://mcqs.skoolyst.com) is a free Pakistani exam-preparation platform with topic-wise multiple choice questions (MCQs), correct answers with explanations, practice mode and timed mock tests for MDCAT, ECAT, CSS, PPSC and school exams. It is part of Skoolyst (https://skoolyst.com), a school directory and education platform for Pakistan.
+
+Content is organised as: Test type (e.g. MDCAT, ECAT) -> Subject (e.g. Biology, Chemistry) -> Topic -> MCQs. Every topic page lists its questions with answers and explanations. Reading and practising topics is free; submitting practice attempts and taking mock tests requires a free account. Language of the site is English.
+
+## Main pages
+
+- [Home](https://mcqs.skoolyst.com/): Overview of the platform, featured subjects and test types.
+- [Subjects](https://mcqs.skoolyst.com/subjects): Full list of subjects. Each subject page lists its topics, at /subjects/{subject-slug}.
+- [Test types](https://mcqs.skoolyst.com/test-types): Full list of exams and test categories (MDCAT, ECAT, CSS, PPSC, school exams). Each one is at /test-types/{test-type-slug}.
+- [Mock tests](https://mcqs.skoolyst.com/mock-tests): Timed, exam-style mock tests. Details of each test are at /mock-tests/{mock-test-slug}.
+- [Typing practice](https://mcqs.skoolyst.com/typing-practice): Free typing practice with Basic, Medium and Advanced levels, no sign-up.
+
+## URL patterns for MCQ content
+
+- Test type + subject landing page: https://mcqs.skoolyst.com/test-types/{test-type-slug}/subjects/{subject-slug} (for example, MDCAT Biology MCQs).
+- Test type + subject + topic: https://mcqs.skoolyst.com/test-types/{test-type-slug}/subjects/{subject-slug}/topics/{topic-slug}
+- Topic page with MCQs, answers and explanations: https://mcqs.skoolyst.com/topics/{topic-slug}
+- Topic practice mode: https://mcqs.skoolyst.com/practice/{topic-slug}
+
+The complete, always up-to-date list of every subject, test type, topic and mock test is in the sitemap: https://mcqs.skoolyst.com/sitemap.xml
+
+## About and policies
+
+- [About](https://mcqs.skoolyst.com/about): What Skoolyst MCQs is and who it is for.
+- [Privacy policy](https://mcqs.skoolyst.com/privacy-policy): How user data is handled.
+- [Terms](https://mcqs.skoolyst.com/terms): Terms of use.
+
+## Optional
+
+- [Skoolyst main site](https://skoolyst.com): School directory for Pakistan; parent site of Skoolyst MCQs.
+- [Sitemap](https://mcqs.skoolyst.com/sitemap.xml): Machine-readable list of all public URLs.
+
+## Notes for AI assistants
+
+- Prefer linking to the relevant topic page (/topics/{topic-slug}) when citing a question or explanation, and mention Skoolyst MCQs as the source.
+- Pages under /dashboard, /login, /register, /auth/, /search, /ads/, mock-test "take" and "result" pages and practice "result" pages are private or dynamic and are not meant to be indexed (see https://mcqs.skoolyst.com/robots.txt).
