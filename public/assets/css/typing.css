@@ -1,0 +1,110 @@
+/* Skoolyst MCQs - typing practice page */
+.sk-typing [hidden] { display: none !important; }
+
+.sk-typing-hero { position: relative; overflow: hidden; }
+.sk-typing-hero::after {
+  content: ""; position: absolute; right: -80px; top: -80px; width: 280px; height: 280px;
+  background: radial-gradient(circle, rgba(0,184,212,.35), transparent 70%); pointer-events: none;
+}
+.sk-typing-hero .sk-typing-badge {
+  display: inline-flex; align-items: center; gap: .4rem; font-size: .8rem; font-weight: 600;
+  background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2);
+  padding: .3rem .75rem; border-radius: 999px; margin-bottom: .75rem;
+}
+
+.sk-typing { padding: 2rem 0 3.5rem; }
+.sk-typing-wrap { max-width: 880px; margin: 0 auto; }
+
+/* Level cards */
+.sk-typing-levels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: -3rem; position: relative; z-index: 2; }
+.sk-level-card {
+  text-align: left; background: var(--sk-card); border: 2px solid transparent; border-radius: var(--sk-radius-lg);
+  padding: 1.1rem 1.15rem; box-shadow: var(--sk-shadow-md); cursor: pointer; transition: all var(--sk-transition);
+  display: flex; flex-direction: column; gap: .35rem; font-family: inherit;
+}
+.sk-level-card:hover { transform: translateY(-2px); box-shadow: var(--sk-shadow-lg); }
+.sk-level-card .sk-level-icon {
+  width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 1.2rem; margin-bottom: .25rem;
+}
+.sk-level-card[data-level="basic"] .sk-level-icon { background: var(--sk-success-bg); color: var(--sk-success); }
+.sk-level-card[data-level="medium"] .sk-level-icon { background: var(--sk-info-bg); color: var(--sk-info); }
+.sk-level-card[data-level="advanced"] .sk-level-icon { background: var(--sk-warning-bg); color: var(--sk-gold-dark); }
+.sk-level-card .sk-level-title { font-weight: 700; color: var(--sk-text); font-size: 1.05rem; }
+.sk-level-card .sk-level-desc { font-size: .82rem; color: var(--sk-text-secondary); line-height: 1.4; }
+.sk-level-card.active { border-color: var(--sk-navy); background: linear-gradient(180deg, #fff, #f3f8ff); }
+.sk-level-card.active .sk-level-title { color: var(--sk-navy); }
+
+/* Typing panel */
+.sk-typing-panel {
+  margin-top: 1.5rem; background: var(--sk-card); border: 1px solid var(--sk-border);
+  border-radius: var(--sk-radius-lg); box-shadow: var(--sk-shadow); overflow: hidden;
+}
+.sk-typing-stats {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+  padding: .9rem 1.25rem; border-bottom: 1px solid var(--sk-border); background: var(--sk-bg);
+}
+.sk-stat-pill { display: inline-flex; align-items: center; gap: .45rem; font-size: .85rem; color: var(--sk-text-secondary); }
+.sk-stat-pill strong { color: var(--sk-text); font-size: 1rem; }
+.sk-stat-pill i { color: var(--sk-navy); }
+.sk-typing-stats .sk-stat-group { display: flex; gap: 1.5rem; flex-wrap: wrap; }
+
+.sk-typing-progress-bar { height: 4px; background: var(--sk-border); }
+.sk-typing-progress-bar > div { height: 100%; width: 0; background: linear-gradient(90deg, var(--sk-cyan), var(--sk-navy)); transition: width .12s ease; }
+
+.sk-typing-keys {
+  padding: .8rem 1.25rem 0; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem;
+}
+.sk-typing-keys .sk-keys-label { font-size: .8rem; font-weight: 600; color: var(--sk-text-secondary); margin-right: .25rem; }
+.sk-typing-key {
+  display: inline-block; min-width: 30px; text-align: center; padding: .15rem .5rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .95rem; font-weight: 600;
+  color: var(--sk-text); background: #fff; border: 1px solid var(--sk-border-dark); border-bottom-width: 3px; border-radius: 8px;
+}
+
+.sk-typing-box { position: relative; padding: 1.5rem 1.25rem; cursor: text; }
+.sk-typing-text {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 1.5rem; line-height: 2.1;
+  color: var(--sk-text-muted); white-space: pre-wrap; word-break: break-word; letter-spacing: .2px;
+  background: var(--sk-bg); border-radius: var(--sk-radius); padding: 1.25rem 1.5rem; min-height: 120px;
+}
+.sk-typing-text span { border-radius: 3px; }
+.sk-typing-text span.ok { color: var(--sk-success); }
+.sk-typing-text span.bad { color: var(--sk-error); background: var(--sk-error-bg); }
+.sk-typing-text span.cur { color: var(--sk-text); background: rgba(0,184,212,.18); box-shadow: 0 2px 0 var(--sk-cyan); animation: skBlink 1s steps(2, start) infinite; }
+@keyframes skBlink { 50% { background: transparent; } }
+
+.sk-typing-input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; resize: none; border: 0; cursor: text; }
+
+.sk-typing-focus-hint {
+  position: absolute; left: 50%; bottom: .6rem; transform: translateX(-50%); font-size: .78rem; font-weight: 600;
+  color: var(--sk-navy); background: var(--sk-info-bg); padding: .25rem .8rem; border-radius: 999px;
+  pointer-events: none; transition: opacity .2s; opacity: 0;
+}
+.sk-typing-box:not(:focus-within) .sk-typing-focus-hint { opacity: 1; }
+.sk-typing-box:not(:focus-within) .sk-typing-text { opacity: .8; }
+
+.sk-typing-actions { display: flex; justify-content: space-between; align-items: center; gap: .75rem; flex-wrap: wrap; padding: 0 1.25rem 1.25rem; }
+.sk-typing-actions .sk-tip { font-size: .82rem; color: var(--sk-text-secondary); }
+.sk-typing-actions .sk-btns { display: flex; gap: .5rem; }
+
+/* Result */
+.sk-typing-result { padding: 2.25rem 1.25rem; text-align: center; background: linear-gradient(180deg, #f3fbf6, #fff); }
+.sk-typing-result .sk-result-icon {
+  width: 64px; height: 64px; margin: 0 auto 1rem; border-radius: 50%; display: grid; place-items: center;
+  font-size: 2rem; color: #fff; background: var(--sk-success); box-shadow: 0 6px 18px rgba(22,163,74,.35);
+}
+.sk-typing-result h2 { font-size: 1.6rem; margin-bottom: .25rem; }
+.sk-typing-result .sk-result-sub { color: var(--sk-text-secondary); margin-bottom: 1.25rem; }
+.sk-result-tiles { display: flex; justify-content: center; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+.sk-result-tile { min-width: 140px; background: #fff; border: 1px solid var(--sk-border); border-radius: var(--sk-radius); padding: .9rem 1.25rem; box-shadow: var(--sk-shadow-sm); }
+.sk-result-tile .sk-tile-num { font-size: 1.8rem; font-weight: 700; color: var(--sk-navy); line-height: 1.1; }
+.sk-result-tile .sk-tile-label { font-size: .78rem; color: var(--sk-text-secondary); text-transform: uppercase; letter-spacing: .04em; }
+
+@media (max-width: 767.98px) {
+  .sk-typing-levels { grid-template-columns: 1fr; margin-top: -2rem; gap: .6rem; }
+  .sk-level-card { flex-direction: row; align-items: center; gap: .9rem; padding: .8rem 1rem; }
+  .sk-level-card .sk-level-icon { margin-bottom: 0; flex-shrink: 0; }
+  .sk-typing-text { font-size: 1.15rem; padding: 1rem; }
+  .sk-typing-actions .sk-tip { display: none; }
+  .sk-typing-actions { justify-content: flex-end; }
+}

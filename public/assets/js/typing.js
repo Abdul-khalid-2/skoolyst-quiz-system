@@ -42,7 +42,10 @@
   var levelsEl = document.getElementById('skTypingLevels');
   if (!levelsEl) return;
 
-  var hintEl = document.getElementById('skTypingHint');
+  var playEl = document.getElementById('skTypingPlay');
+  var liveEl = document.getElementById('skTypingLive');
+  var countEl = document.getElementById('skTypingCount');
+  var barEl = document.getElementById('skTypingBar');
   var keysWrap = document.getElementById('skTypingKeys');
   var keyList = document.getElementById('skTypingKeyList');
   var textEl = document.getElementById('skTypingText');
@@ -89,6 +92,7 @@
     keystrokes = 0;
     mistakesEl.textContent = '0';
     resultEl.hidden = true;
+    playEl.hidden = false;
     inputEl.disabled = false;
     inputEl.value = '';
     textEl.innerHTML = '';
@@ -98,7 +102,6 @@
       textEl.appendChild(s);
       return s;
     });
-    hintEl.textContent = LEVELS[level].hint;
     showKeys();
     render();
     inputEl.focus();
@@ -106,6 +109,10 @@
 
   function render() {
     var typed = inputEl.value;
+    countEl.textContent = typed.length + ' / ' + target.length;
+    barEl.style.width = (target.length ? (typed.length / target.length) * 100 : 0) + '%';
+    var acc = keystrokes ? Math.max(Math.round(((keystrokes - mistakes) / keystrokes) * 100), 0) : 100;
+    liveEl.textContent = acc + '%';
     for (var i = 0; i < spans.length; i++) {
       var cls = '';
       if (i < typed.length) cls = typed[i] === target[i] ? 'ok' : 'bad';
@@ -119,6 +126,7 @@
     var acc = keystrokes ? Math.round(((keystrokes - mistakes) / keystrokes) * 100) : 100;
     accuracyEl.textContent = Math.max(acc, 0) + '%';
     resultMistakesEl.textContent = String(mistakes);
+    playEl.hidden = true;
     resultEl.hidden = false;
   }
 
