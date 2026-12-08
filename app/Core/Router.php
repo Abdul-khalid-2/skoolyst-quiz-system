@@ -57,7 +57,9 @@ class Router {
         // /subjects/ and /subjects are the same page: 301 to the clean URL to avoid duplicate content.
         if ($method === 'GET' && strlen($path) > 1 && str_ends_with($path, '/')) {
             $query = parse_url($uri, PHP_URL_QUERY);
-            header('Location: ' . rtrim($path, '/') . ($query ? '?' . $query : ''), true, 301);
+            // Always a single-slash, same-origin path (never //host or /\\host, which browsers read as another site).
+            $clean = '/' . ltrim(rtrim($path, '/'), '/\\');
+            header('Location: ' . $clean . ($query ? '?' . $query : ''), true, 301);
             exit;
         }
 

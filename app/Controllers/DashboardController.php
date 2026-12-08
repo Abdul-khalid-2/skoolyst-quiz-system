@@ -48,7 +48,7 @@ class DashboardController extends Controller {
 
         $errors = Validator::make($data, [
             'current_password' => 'required',
-            'password' => 'required|min:8|confirmed',
+            'password' => 'required|min:8|max:128|confirmed',
         ]);
 
         if (empty($errors) && !password_verify($data['current_password'], $user['password'])) {
@@ -254,7 +254,12 @@ class DashboardController extends Controller {
             return $result;
         }
 
-        $decoded = json_decode($raw, true);
+        if (strlen($raw) > 2 * 1024 * 1024) {
+            $result['parseError'] = 'The import is too large (maximum 2 MB). Please split it into smaller files.';
+            return $result;
+        }
+
+        $decoded = json_decode($raw, true, 32);
         if (!is_array($decoded)) {
             $result['parseError'] = 'The provided JSON is not valid.';
             return $result;
@@ -263,6 +268,11 @@ class DashboardController extends Controller {
         $mcqsRaw = $decoded['mcqs'] ?? (array_is_list($decoded) ? $decoded : null);
         if (!is_array($mcqsRaw)) {
             $result['parseError'] = 'The JSON must contain an "mcqs" array.';
+            return $result;
+        }
+
+        if (count($mcqsRaw) > 500) {
+            $result['parseError'] = 'Too many questions in one import (maximum 500). Please split it into smaller files.';
             return $result;
         }
 

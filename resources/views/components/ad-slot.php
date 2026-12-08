@@ -11,7 +11,7 @@ $__adCta = (string)($__ad['cta_text'] ?? '');
 $__adId = (string)($__ad['id'] ?? '');
 $__adClickHref = $__adId
     ? route('ads.click', $__adId) . '?url=' . urlencode((string)($__ad['click_url'] ?? '')) . '&sig=' . \Skoolyst\Services\AdService::signClick($__adId, (string)($__ad['click_url'] ?? ''))
-    : (string)($__ad['click_url'] ?? '#');
+    : (preg_match('#^https?://#i', (string)($__ad['click_url'] ?? '')) ? (string)$__ad['click_url'] : '#');
 ?>
 <div class="sk-ad-slot">
     <a href="{{ $__adClickHref }}" target="_blank" rel="noopener sponsored" class="sk-ad-card">

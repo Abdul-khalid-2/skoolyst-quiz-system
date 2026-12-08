@@ -148,7 +148,7 @@
     </div>
 </div>
 
-<script>
+<script nonce="<?= csp_nonce() ?>">
 (function () {
     var search = document.getElementById('mcq-filter-search');
     var subjectFilter = document.getElementById('mcq-filter-subject');
