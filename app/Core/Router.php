@@ -54,8 +54,15 @@ class Router {
     public function dispatch(string $method, string $uri): mixed {
         $path = parse_url($uri, PHP_URL_PATH) ?: '/';
 
+        // HEAD = same status and headers as GET, but no body (monitors and some crawlers use it).
+        $match = $method;
+        if ($method === 'HEAD') {
+            $match = 'GET';
+            ob_start(static fn (): string => '');
+        }
+
         // /subjects/ and /subjects are the same page: 301 to the clean URL to avoid duplicate content.
-        if ($method === 'GET' && strlen($path) > 1 && str_ends_with($path, '/')) {
+        if ($match === 'GET' && strlen($path) > 1 && str_ends_with($path, '/')) {
             $query = parse_url($uri, PHP_URL_QUERY);
             // Always a single-slash, same-origin path (never //host or /\\host, which browsers read as another site).
             $clean = '/' . ltrim(rtrim($path, '/'), '/\\');
@@ -72,7 +79,7 @@ class Router {
         if ($path === '') $path = '/';
 
         foreach ($this->routes as $route) {
-            if ($route['method'] !== $method) continue;
+            if ($route['method'] !== $match) continue;
             if (!preg_match($route['pattern'], $path, $matches)) continue;
 
             $params = array_filter($matches, fn($key) => is_string($key), ARRAY_FILTER_USE_KEY);
