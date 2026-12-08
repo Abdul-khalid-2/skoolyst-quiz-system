@@ -15,5 +15,10 @@ class AdminMiddleware {
         if (!is_admin()) {
             Response::redirect(route('home'));
         }
+
+        // Any admin form submit may change public data: drop the cached copies once the request has finished.
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+            register_shutdown_function('cache_flush');
+        }
     }
 }

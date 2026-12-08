@@ -10,4 +10,5 @@ require_once dirname(__DIR__) . '/app/Helpers/response.php';
 require_once dirname(__DIR__) . '/app/Helpers/session.php';
 require_once dirname(__DIR__) . '/app/Helpers/upload.php';
 require_once dirname(__DIR__) . '/app/Helpers/format.php';
+require_once dirname(__DIR__) . '/app/Helpers/cache.php';
 require_once dirname(__DIR__) . '/app/Helpers/view.php';

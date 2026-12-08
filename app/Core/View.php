@@ -78,8 +78,7 @@ class View {
         $file = self::path($view);
         if (!is_file($file)) throw new \RuntimeException("View not found: {$view}");
 
-        $php = self::compile(file_get_contents($file));
-        $cache = self::cacheFile($view, $php);
+        $cache = self::cacheFile($view, $file);
 
         extract($data);
         ob_start();
@@ -91,13 +90,25 @@ class View {
         return dirname(__DIR__, 2) . '/resources/views/' . str_replace('.', '/', $view) . '.php';
     }
 
-    private static function cacheFile(string $view, string $php): string {
+    /**
+     * Path of the compiled copy of a view. The name changes whenever the template (or this compiler)
+     * changes, so the template is compiled once, not on every request.
+     */
+    private static function cacheFile(string $view, string $source): string {
         $dir = dirname(__DIR__, 2) . '/storage/cache/views';
         if (!is_dir($dir)) mkdir($dir, 0775, true);
 
-        $name = str_replace(['/', '.'], '_', $view) . '_' . md5($php) . '.php';
-        $file = $dir . '/' . $name;
-        if (!is_file($file)) file_put_contents($file, $php);
+        $stamp = $source . '|' . (int) filemtime($source) . '|' . (int) filesize($source) . '|' . (int) filemtime(__FILE__);
+        $file = $dir . '/' . str_replace(['/', '.'], '_', $view) . '_' . md5($stamp) . '.php';
+
+        if (!is_file($file)) {
+            $php = self::compile((string) file_get_contents($source));
+            // Write then rename so a concurrent request never includes a half-written file.
+            $tmp = $file . '.' . bin2hex(random_bytes(4)) . '.tmp';
+            file_put_contents($tmp, $php, LOCK_EX);
+            rename($tmp, $file);
+        }
+
         return $file;
     }
 

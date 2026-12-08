@@ -21,27 +21,30 @@ class Subject extends Model {
     }
 
     public static function allWithCounts(?int $limit = null): array {
-        $sql = 'SELECT s.*,
-                       COUNT(DISTINCT t.id) AS topic_count,
-                       COUNT(DISTINCT q.id) AS mcq_count
-                FROM mcq_subjects s
-                LEFT JOIN mcq_topics t ON t.subject_id = s.id
-                LEFT JOIN mcq_questions q ON q.subject_id = s.id
-                GROUP BY s.id
-                ORDER BY mcq_count DESC, topic_count DESC, s.name ASC';
+        return cache_remember('subjects:with_counts:' . ($limit ?? 'all'), 300, function () use ($limit) {
+            // Counts come from two small grouped sub-queries instead of joining topics x questions
+            // (which multiplied rows per subject and got slower with every MCQ added).
+            $sql = 'SELECT s.*,
+                           COALESCE(tc.topic_count, 0) AS topic_count,
+                           COALESCE(qc.mcq_count, 0) AS mcq_count
+                    FROM mcq_subjects s
+                    LEFT JOIN (SELECT subject_id, COUNT(*) AS topic_count FROM mcq_topics GROUP BY subject_id) tc ON tc.subject_id = s.id
+                    LEFT JOIN (SELECT subject_id, COUNT(*) AS mcq_count FROM mcq_questions GROUP BY subject_id) qc ON qc.subject_id = s.id
+                    ORDER BY mcq_count DESC, topic_count DESC, s.name ASC';
 
-        if ($limit !== null) {
-            $sql .= ' LIMIT ' . (int) $limit;
-        }
+            if ($limit !== null) {
+                $sql .= ' LIMIT ' . (int) $limit;
+            }
 
-        return Database::connection()->query($sql)->fetchAll(\PDO::FETCH_ASSOC);
+            return Database::connection()->query($sql)->fetchAll(\PDO::FETCH_ASSOC);
+        });
     }
 
     public static function search(string $term, int $limit = 5): array {
         $stmt = Database::connection()->prepare(
             'SELECT * FROM mcq_subjects WHERE name LIKE :term OR description LIKE :term ORDER BY name ASC LIMIT ' . (int) $limit
         );
-        $stmt->execute(['term' => '%' . $term . '%']);
+        $stmt->execute(['term' => '%' . addcslashes($term, '\\%_') . '%']);
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }
 
