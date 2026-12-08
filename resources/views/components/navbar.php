@@ -28,8 +28,8 @@
                     <button type="submit" class="btn btn-sk-outline btn-sm-sk">Logout</button>
                 </form>
                 @else
-                <a href="{{ login_url() }}" class="btn btn-sk-outline btn-sm-sk">Login</a>
-                <a href="{{ register_url() }}" class="btn btn-sk-navy btn-sm-sk">Register</a>
+                <a href="{{ login_url() }}" rel="nofollow" class="btn btn-sk-outline btn-sm-sk">Login</a>
+                <a href="{{ register_url() }}" rel="nofollow" class="btn btn-sk-navy btn-sm-sk">Register</a>
                 @endif
             </div>
         </div>
