@@ -91,7 +91,7 @@ foreach (($options ?? []) as $option) {
     </div>
 </div>
 
-<script>
+<script nonce="<?= csp_nonce() ?>">
 (function () {
     var subjectSelect = document.getElementById('subject_id');
     var topicSelect = document.getElementById('topic_id');

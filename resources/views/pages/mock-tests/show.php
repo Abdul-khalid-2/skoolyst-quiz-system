@@ -44,7 +44,7 @@ if ((int) $mockTest['passing_score_percent'] > 0) {
         . ((int) $mockTest['negative_marking'] === 1 ? '. Negative marking applies (-0.25 per wrong answer).' : '.');
 }
 
-echo json_encode($mockTestSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
+echo json_encode($mockTestSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_HEX_TAG | JSON_HEX_AMP);
 ?>
 </script>
 <?php endif; ?>

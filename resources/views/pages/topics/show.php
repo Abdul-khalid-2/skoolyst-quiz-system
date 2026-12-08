@@ -33,7 +33,7 @@ $quizSchema = [
         'educationalLevel' => ucfirst($mcq['difficulty']),
     ], $mcqs)),
 ];
-echo json_encode($quizSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
+echo json_encode($quizSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_HEX_TAG | JSON_HEX_AMP);
 ?>
 </script>
 <?php endif; ?>

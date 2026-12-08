@@ -8,7 +8,15 @@ use Skoolyst\Core\Response;
 use Skoolyst\Services\AdService;
 
 class AdController extends Controller {
+    private function isValidAdId(string $id): bool {
+        return (bool) preg_match('/^[A-Za-z0-9_-]{1,64}$/', $id);
+    }
+
     public function click(string $id): never {
+        if (!$this->isValidAdId($id)) {
+            Response::redirect('/');
+        }
+
         $rawUrl = (string) ($_GET['url'] ?? '');
         $sig = (string) ($_GET['sig'] ?? '');
         $valid = $rawUrl !== '' && hash_equals(AdService::signClick($id, $rawUrl), $sig);
@@ -24,7 +32,9 @@ class AdController extends Controller {
     }
 
     public function impression(string $id): never {
-        AdService::trackImpression($id);
+        if ($this->isValidAdId($id)) {
+            AdService::trackImpression($id);
+        }
         header('Content-Type: image/gif');
         header('Cache-Control: no-store');
         echo base64_decode('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBTAA7');

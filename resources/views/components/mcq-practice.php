@@ -22,7 +22,7 @@
 
 <div id="sk-practice-app"></div>
 
-<script>
+<script nonce="<?= csp_nonce() ?>">
 (function () {
     var dataEl = document.getElementById('sk-practice-data');
     if (!dataEl) return;
@@ -30,11 +30,11 @@
     var questions = JSON.parse(dataEl.textContent);
     var app = document.getElementById('sk-practice-app');
     var progressBar = document.getElementById('sk-practice-progress-bar');
-    var backUrl = <?= json_encode($backUrl ?? null) ?>;
-    var backLabel = <?= json_encode($backLabel ?? 'Back') ?>;
-    var resultUrl = <?= json_encode($resultUrl ?? null) ?>;
-    var submitUrl = <?= json_encode($submitUrl ?? null) ?>;
-    var csrfToken = <?= json_encode(!empty($submitUrl) ? csrf_token() : null) ?>;
+    var backUrl = <?= json_encode($backUrl ?? null, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+    var backLabel = <?= json_encode($backLabel ?? 'Back', JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+    var resultUrl = <?= json_encode($resultUrl ?? null, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+    var submitUrl = <?= json_encode($submitUrl ?? null, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+    var csrfToken = <?= json_encode(!empty($submitUrl) ? csrf_token() : null, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
 
     var state = questions.map(function () { return { selected: null, checked: false }; });
     var currentIndex = 0;
