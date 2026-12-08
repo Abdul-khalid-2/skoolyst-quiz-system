@@ -36,7 +36,7 @@
                 <td>{{ format_date($topic['created_at']) }}</td>
                 <td class="text-end">
                     <a href="{{ route('dashboard.topics.edit', $topic['id']) }}" class="btn btn-sk-outline btn-sm-sk"><i class="bi bi-pencil"></i></a>
-                    <form method="POST" action="{{ route('dashboard.topics.delete', $topic['id']) }}" class="d-inline" onsubmit="return confirm('Delete this topic? Any MCQs assigned to it will become uncategorized (not deleted).');">
+                    <form method="POST" action="{{ route('dashboard.topics.delete', $topic['id']) }}" class="d-inline" data-confirm="Delete this topic? Any MCQs assigned to it will become uncategorized (not deleted).">
                         <?= csrf_field() ?>
                         <button type="submit" class="btn btn-sk-outline btn-sm-sk text-danger"><i class="bi bi-trash"></i></button>
                     </form>

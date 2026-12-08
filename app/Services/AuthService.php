@@ -6,11 +6,23 @@ namespace Skoolyst\Services;
 use Skoolyst\Models\User;
 
 class AuthService {
+    /** Valid bcrypt hash used to burn the same CPU time when the email is unknown (stops user enumeration by timing). */
+    private const DUMMY_HASH = '$2y$10$.vGA1O9wmRjrwAVXD98HNOgsNpDczlqm3Jq7KnEd1rVAGv3Fykk1a';
+
     public function attemptLogin(string $email, string $password): bool {
         $user = User::findByEmail($email);
+        $hash = ($user !== null && is_string($user['password'] ?? null) && $user['password'] !== '') ? $user['password'] : self::DUMMY_HASH;
 
-        if (!$user || !password_verify($password, $user['password'])) {
+        // bcrypt only uses the first 72 bytes; refuse absurdly long input instead of hashing megabytes.
+        $verified = strlen($password) <= 1024 && password_verify($password, $hash);
+
+        if ($user === null || !$verified) {
             return false;
+        }
+
+        // Upgrade old hashes to the current default algorithm/cost transparently.
+        if (password_needs_rehash($hash, PASSWORD_DEFAULT)) {
+            User::updatePassword((int) $user['id'], password_hash($password, PASSWORD_DEFAULT));
         }
 
         $this->startSession($user);
@@ -39,6 +51,7 @@ class AuthService {
         if (session_status() === PHP_SESSION_ACTIVE) {
             session_regenerate_id(true);
         }
+        csrf_rotate();
     }
 
     /**
@@ -55,6 +68,8 @@ class AuthService {
         if (session_status() === PHP_SESSION_ACTIVE) {
             session_regenerate_id(true);
         }
+
+        csrf_rotate();
 
         $_SESSION['user'] = [
             'id' => $user['id'],

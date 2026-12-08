@@ -1044,3 +1044,10 @@ function initSearchFilter() {
   function boot() { document.querySelectorAll('[data-desc-slider]').forEach(initDescSlider); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
+
+// Delete/confirm prompts: <form data-confirm="Are you sure?"> (kept out of inline handlers so a strict CSP works).
+document.addEventListener('submit', function (e) {
+  var form = e.target;
+  var msg = form && form.getAttribute ? form.getAttribute('data-confirm') : null;
+  if (msg && !window.confirm(msg)) e.preventDefault();
+});

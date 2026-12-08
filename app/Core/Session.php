@@ -10,6 +10,11 @@ class Session {
         $name = $_ENV['SESSION_NAME'] ?? '';
         if ($name !== '') session_name($name);
 
+        // Reject session ids the server did not issue, accept them only from cookies (never the URL).
+        ini_set('session.use_strict_mode', '1');
+        ini_set('session.use_only_cookies', '1');
+        ini_set('session.use_trans_sid', '0');
+
         session_set_cookie_params([
             'lifetime' => 0,
             'path' => '/',
