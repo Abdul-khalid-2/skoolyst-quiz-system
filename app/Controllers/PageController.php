@@ -16,16 +16,7 @@ use Skoolyst\Models\Topic;
 
 class PageController extends Controller {
     public function sitemap(): void {
-        $cacheFile = dirname(__DIR__, 2) . '/storage/cache/sitemap.xml';
-
-        if (!is_file($cacheFile) || (time() - filemtime($cacheFile)) > 3600) {
-            $xml = $this->buildSitemap();
-            $dir = dirname($cacheFile);
-            if (!is_dir($dir)) @mkdir($dir, 0775, true);
-            @file_put_contents($cacheFile, $xml, LOCK_EX);
-        } else {
-            $xml = (string) file_get_contents($cacheFile);
-        }
+        $xml = (string) cache_remember('sitemap.xml', 3600, fn () => $this->buildSitemap());
 
         header('Content-Type: application/xml; charset=utf-8');
         header('Cache-Control: public, max-age=3600');
@@ -90,19 +81,23 @@ class PageController extends Controller {
     public function typingPractice(): void { $this->view('pages.typing'); }
 
     public function home(): void {
-        $subjects = Subject::allWithCounts();
+        $data = cache_remember('home:payload', 300, function () {
+            $subjects = Subject::allWithCounts();
 
-        $this->view('pages.index', [
-            'testTypes' => array_slice(TestType::allWithCounts(), 0, 3),
-            'subjects' => array_slice($subjects, 0, 6),
-            'popularSubjects' => array_slice($subjects, 0, 5),
-            'stats' => [
-                'mcqs' => Mcq::count(),
-                'subjects' => Subject::count(),
-                'topics' => Topic::count(),
-                'testTypes' => TestType::count(),
-            ],
-        ]);
+            return [
+                'testTypes' => array_slice(TestType::allWithCounts(), 0, 3),
+                'subjects' => array_slice($subjects, 0, 6),
+                'popularSubjects' => array_slice($subjects, 0, 5),
+                'stats' => [
+                    'mcqs' => Mcq::count(),
+                    'subjects' => Subject::count(),
+                    'topics' => Topic::count(),
+                    'testTypes' => TestType::count(),
+                ],
+            ];
+        });
+
+        $this->view('pages.index', $data);
     }
 
     public function terms(): void {
@@ -142,6 +137,13 @@ class PageController extends Controller {
             $this->json(['subjects' => [], 'topics' => [], 'mcqs' => []]);
         }
 
+        $term = mb_substr($term, 0, 100);
+        $payload = cache_remember('search:api:' . mb_strtolower($term), 120, fn () => $this->searchSuggestions($term));
+        $this->json($payload);
+    }
+
+    private function searchSuggestions(string $term): array {
+
         $subjects = array_map(fn ($s) => [
             'type' => 'subject',
             'title' => $s['name'],
@@ -166,7 +168,7 @@ class PageController extends Controller {
             'url' => $q['topic_slug'] ? route('practice.show', $q['topic_slug']) : route('subjects.show', $q['subject_slug']),
         ], Mcq::search($term, 6));
 
-        $this->json(['subjects' => $subjects, 'topics' => $topics, 'mcqs' => $mcqs]);
+        return ['subjects' => $subjects, 'topics' => $topics, 'mcqs' => $mcqs];
     }
 
     public function subjectsIndex(): void {

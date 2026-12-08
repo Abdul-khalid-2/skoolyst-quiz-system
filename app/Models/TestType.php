@@ -21,20 +21,24 @@ class TestType extends Model {
     }
 
     public static function allWithCounts(?int $limit = null): array {
-        $sql = 'SELECT tt.*,
-                       COUNT(DISTINCT stt.subject_id) AS subject_count,
-                       COUNT(DISTINCT q.id) AS mcq_count
-                FROM mcq_test_types tt
-                LEFT JOIN mcq_subject_test_type stt ON stt.test_type_id = tt.id
-                LEFT JOIN mcq_questions q ON q.subject_id = stt.subject_id
-                GROUP BY tt.id
-                ORDER BY mcq_count DESC, subject_count DESC, tt.name ASC';
+        return cache_remember('test_types:with_counts:' . ($limit ?? 'all'), 300, function () use ($limit) {
+            // Each question belongs to exactly one subject, so summing per-subject counts equals the old
+            // COUNT(DISTINCT q.id) - without joining every linked subject to every one of its questions.
+            $sql = 'SELECT tt.*,
+                           COUNT(stt.subject_id) AS subject_count,
+                           COALESCE(SUM(qc.mcq_count), 0) AS mcq_count
+                    FROM mcq_test_types tt
+                    LEFT JOIN mcq_subject_test_type stt ON stt.test_type_id = tt.id
+                    LEFT JOIN (SELECT subject_id, COUNT(*) AS mcq_count FROM mcq_questions GROUP BY subject_id) qc ON qc.subject_id = stt.subject_id
+                    GROUP BY tt.id
+                    ORDER BY mcq_count DESC, subject_count DESC, tt.name ASC';
 
-        if ($limit !== null) {
-            $sql .= ' LIMIT ' . (int) $limit;
-        }
+            if ($limit !== null) {
+                $sql .= ' LIMIT ' . (int) $limit;
+            }
 
-        return Database::connection()->query($sql)->fetchAll(\PDO::FETCH_ASSOC);
+            return Database::connection()->query($sql)->fetchAll(\PDO::FETCH_ASSOC);
+        });
     }
 
     public static function find(int $id): ?array {

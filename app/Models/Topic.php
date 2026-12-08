@@ -51,7 +51,7 @@ class Topic extends Model {
              ORDER BY t.name ASC
              LIMIT ' . (int) $limit
         );
-        $stmt->execute(['term' => '%' . $term . '%']);
+        $stmt->execute(['term' => '%' . addcslashes($term, '\\%_') . '%']);
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }
 

@@ -4,8 +4,19 @@ declare(strict_types=1);
 namespace Skoolyst\Services;
 
 class AdService {
+    /** Ads are optional: never let them hold a page back for more than a couple of seconds. */
+    private const CONNECT_TIMEOUT = 2;
+    private const TOTAL_TIMEOUT = 3;
+    private const FAILURE_BACKOFF_SECONDS = 20;
+
     public static function getAd(string $placementCode): ?array {
         $cacheFile = self::cachePath($placementCode);
+
+        // The ads server was unreachable a moment ago: skip the call so every page does not wait for it again.
+        $failMarker = $cacheFile . '.fail';
+        if (is_file($failMarker) && (time() - (int) @filemtime($failMarker)) < self::FAILURE_BACKOFF_SECONDS) {
+            return null;
+        }
 
         if (is_file($cacheFile) && (time() - filemtime($cacheFile)) < (int) config('ads.cache_ttl', 30)) {
             $cached = json_decode((string) file_get_contents($cacheFile), true);
@@ -17,7 +28,9 @@ class AdService {
         $result = self::fetch($placementCode);
 
         if ($result === false) {
-            // Transport-level failure — never cache it, so the next request retries.
+            // Transport-level failure - not cached as an ad, but remembered briefly so the next
+            // requests do not each wait for a slow/unreachable ads server.
+            @touch($failMarker);
             return null;
         }
 
@@ -60,8 +73,8 @@ class AdService {
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_POST, true);
         curl_setopt($ch, CURLOPT_HTTPHEADER, ['Authorization: Bearer ' . $apiKey]);
-        curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 10);
-        curl_setopt($ch, CURLOPT_TIMEOUT, 20);
+        curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, self::CONNECT_TIMEOUT);
+        curl_setopt($ch, CURLOPT_TIMEOUT, self::TOTAL_TIMEOUT);
         curl_exec($ch);
         curl_close($ch);
     }
@@ -80,8 +93,8 @@ class AdService {
         $ch = curl_init($url);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_HTTPHEADER, ['Authorization: Bearer ' . $apiKey]);
-        curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 10);
-        curl_setopt($ch, CURLOPT_TIMEOUT, 20);
+        curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, self::CONNECT_TIMEOUT);
+        curl_setopt($ch, CURLOPT_TIMEOUT, self::TOTAL_TIMEOUT);
 
         $response = curl_exec($ch);
         $status = curl_getinfo($ch, CURLINFO_HTTP_CODE);

@@ -173,5 +173,5 @@
 @endsection
 
 @section('extra_js')
-<script src="{{ asset('assets/js/smart-search.js') }}"></script>
+<script src="{{ asset_min('assets/js/smart-search.js') }}"></script>
 @endsection

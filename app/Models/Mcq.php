@@ -129,7 +129,7 @@ class Mcq extends Model {
              ORDER BY q.created_at DESC
              LIMIT ' . (int) $limit
         );
-        $stmt->execute(['term' => '%' . $term . '%']);
+        $stmt->execute(['term' => '%' . addcslashes($term, '\\%_') . '%']);
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }
 

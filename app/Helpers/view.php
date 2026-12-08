@@ -3,8 +3,47 @@ function route(string $name, mixed $params = null): string {
     return url(\Skoolyst\Core\Router::urlFor($name, $params));
 }
 
+/**
+ * URL of a file in /public. Local files get ?v=<last-modified time>, so browsers can cache them for a
+ * year and still pick up a change immediately after you deploy.
+ */
 function asset(string $path): string {
-    return url($path);
+    $url = url($path);
+    $clean = ltrim($path, '/');
+    if ($clean !== '' && !str_contains($clean, '..') && !str_contains($clean, '?')) {
+        $file = dirname(__DIR__, 2) . '/public/' . $clean;
+        if (is_file($file)) {
+            $url .= '?v=' . (int) filemtime($file);
+        }
+    }
+    return $url;
+}
+
+/**
+ * Like asset(), but serves the minified copy (style.min.css / app.min.js) when it exists and was built from
+ * the current source. Run `npm run build:assets` after editing a CSS/JS file; if you forget, the readable
+ * source is served automatically, so a stale minified file can never reach visitors.
+ */
+function asset_min(string $path): string {
+    static $memo = [];
+    if (isset($memo[$path])) return asset($memo[$path]);
+
+    $chosen = $path;
+    if (!config('app.debug', false) && preg_match('/\.(css|js)$/', $path)) {
+        $min = (string) preg_replace('/\.(css|js)$/', '.min.$1', $path);
+        $root = dirname(__DIR__, 2) . '/public/';
+        $srcFile = $root . ltrim($path, '/');
+        $minFile = $root . ltrim($min, '/');
+        if (is_file($srcFile) && is_file($minFile)) {
+            $head = (string) @file_get_contents($minFile, false, null, 0, 80);
+            if (preg_match('#^/\*sk-src:([0-9a-f]{40})\*/#', $head, $m) && hash_equals($m[1], sha1_file($srcFile))) {
+                $chosen = $min;
+            }
+        }
+    }
+
+    $memo[$path] = $chosen;
+    return asset($chosen);
 }
 
 /**
