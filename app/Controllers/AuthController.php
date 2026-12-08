@@ -37,12 +37,20 @@ class AuthController extends Controller {
         $data = ['email' => trim((string) old('email')), 'password' => (string) old('password')];
 
         $errors = Validator::make($data, [
-            'email' => 'required|email',
+            'email' => 'required|email|max:255',
             'password' => 'required',
         ]);
 
-        if (empty($errors) && !$this->auth->attemptLogin($data['email'], $data['password'])) {
-            $errors['_general'] = 'Invalid email or password.';
+        if (empty($errors)) {
+            if (login_is_throttled($data['email'])) {
+                http_response_code(429);
+                $errors['_general'] = 'Too many failed login attempts. Please wait ' . LOGIN_WINDOW_MINUTES . ' minutes and try again.';
+            } elseif (!$this->auth->attemptLogin($data['email'], $data['password'])) {
+                login_record_failure($data['email']);
+                $errors['_general'] = 'Invalid email or password.';
+            } else {
+                login_clear_failures($data['email']);
+            }
         }
 
         if (!empty($errors)) {
@@ -72,9 +80,9 @@ class AuthController extends Controller {
         ];
 
         $errors = Validator::make($data, [
-            'name' => 'required',
-            'email' => 'required|email',
-            'password' => 'required|min:8|confirmed',
+            'name' => 'required|max:255',
+            'email' => 'required|email|max:255',
+            'password' => 'required|min:8|max:128|confirmed',
         ]);
 
         if (empty($errors)) {

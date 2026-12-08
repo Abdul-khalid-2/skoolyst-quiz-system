@@ -5,6 +5,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/app/Helpers/auth.php';
 require_once dirname(__DIR__) . '/app/Helpers/url.php';
 require_once dirname(__DIR__) . '/app/Helpers/csrf.php';
+require_once dirname(__DIR__) . '/app/Helpers/security.php';
 require_once dirname(__DIR__) . '/app/Helpers/validation.php';
 require_once dirname(__DIR__) . '/app/Helpers/response.php';
 require_once dirname(__DIR__) . '/app/Helpers/session.php';

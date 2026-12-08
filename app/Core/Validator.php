@@ -22,6 +22,8 @@ class Validator {
                         ? 'Please enter a valid email address.' : null,
                     'min' => ($value !== null && strlen((string) $value) < (int) $param)
                         ? "Must be at least {$param} characters." : null,
+                    'max' => ($value !== null && strlen((string) $value) > (int) $param)
+                        ? "Must be at most {$param} characters." : null,
                     'confirmed' => ($value !== ($data[$field . '_confirmation'] ?? null))
                         ? 'The confirmation does not match.' : null,
                     default => null,
