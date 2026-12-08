@@ -43,7 +43,7 @@
                 <td><?= ((int) $mockTest['is_featured'] === 1) ? '<span class="sk-badge sk-badge-gold"><i class="bi bi-star-fill"></i> Featured</span>' : '<span class="text-secondary-custom">&mdash;</span>' ?></td>
                 <td class="text-end">
                     <a href="{{ route('dashboard.mock-tests.edit', $mockTest['id']) }}" class="btn btn-sk-outline btn-sm-sk"><i class="bi bi-pencil"></i></a>
-                    <form method="POST" action="{{ route('dashboard.mock-tests.delete', $mockTest['id']) }}" class="d-inline" onsubmit="return confirm('Delete this mock test?');">
+                    <form method="POST" action="{{ route('dashboard.mock-tests.delete', $mockTest['id']) }}" class="d-inline" data-confirm="Delete this mock test?">
                         <?= csrf_field() ?>
                         <button type="submit" class="btn btn-sk-outline btn-sm-sk text-danger"><i class="bi bi-trash"></i></button>
                     </form>

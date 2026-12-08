@@ -44,7 +44,7 @@
                 <td>{{ format_date($subject['created_at']) }}</td>
                 <td class="text-end">
                     <a href="{{ route('dashboard.subjects.edit', $subject['id']) }}" class="btn btn-sk-outline btn-sm-sk"><i class="bi bi-pencil"></i></a>
-                    <form method="POST" action="{{ route('dashboard.subjects.delete', $subject['id']) }}" class="d-inline" onsubmit="return confirm('Delete this subject? Its topics and MCQs must be removed first.');">
+                    <form method="POST" action="{{ route('dashboard.subjects.delete', $subject['id']) }}" class="d-inline" data-confirm="Delete this subject? Its topics and MCQs must be removed first.">
                         <?= csrf_field() ?>
                         <button type="submit" class="btn btn-sk-outline btn-sm-sk text-danger"><i class="bi bi-trash"></i></button>
                     </form>

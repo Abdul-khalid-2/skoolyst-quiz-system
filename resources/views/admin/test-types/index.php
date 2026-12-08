@@ -41,7 +41,7 @@
                 <td>{{ format_date($testType['created_at']) }}</td>
                 <td class="text-end">
                     <a href="{{ route('dashboard.test-types.edit', $testType['id']) }}" class="btn btn-sk-outline btn-sm-sk"><i class="bi bi-pencil"></i></a>
-                    <form method="POST" action="{{ route('dashboard.test-types.delete', $testType['id']) }}" class="d-inline" onsubmit="return confirm('Delete this test type? Its mock tests must be removed first.');">
+                    <form method="POST" action="{{ route('dashboard.test-types.delete', $testType['id']) }}" class="d-inline" data-confirm="Delete this test type? Its mock tests must be removed first.">
                         <?= csrf_field() ?>
                         <button type="submit" class="btn btn-sk-outline btn-sm-sk text-danger"><i class="bi bi-trash"></i></button>
                     </form>

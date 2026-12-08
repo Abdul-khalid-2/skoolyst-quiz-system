@@ -7,6 +7,7 @@ use Skoolyst\Core\Request;
 use Skoolyst\Core\Router;
 
 Session::start();
+send_security_headers();
 
 $router = new Router();
 

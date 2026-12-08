@@ -16,6 +16,7 @@ RewriteRule ^ index.php [QSA,L]
     Header set X-Frame-Options "SAMEORIGIN"
     Header set Referrer-Policy "strict-origin-when-cross-origin"
     Header set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+    Header always unset X-Powered-By
 </IfModule>
 
 # Compression
@@ -37,6 +38,11 @@ RewriteRule ^ index.php [QSA,L]
     ExpiresByType font/woff2 "access plus 1 year"
     ExpiresByType image/x-icon "access plus 1 year"
 </IfModule>
+
+# Never serve dotfiles (.env, .git, .htpasswd ...)
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
 
 # Disable directory listing
 Options -Indexes

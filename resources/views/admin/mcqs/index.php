@@ -99,7 +99,7 @@ $total     = (int) $pagination['total'];
                 <td>{{ format_date($mcq['created_at']) }}</td>
                 <td class="text-end text-nowrap">
                     <a href="{{ $editUrl }}" class="btn btn-sk-outline btn-sm-sk"><i class="bi bi-pencil"></i></a>
-                    <form method="POST" action="{{ route('dashboard.mcqs.delete', $mcq['id']) }}" class="d-inline" onsubmit="return confirm('Delete this MCQ? This cannot be undone.');">
+                    <form method="POST" action="{{ route('dashboard.mcqs.delete', $mcq['id']) }}" class="d-inline" data-confirm="Delete this MCQ? This cannot be undone.">
                         <?= csrf_field() ?>
                         <input type="hidden" name="return" value="{{ $returnUrl }}">
                         <button type="submit" class="btn btn-sk-outline btn-sm-sk text-danger"><i class="bi bi-trash"></i></button>
@@ -118,7 +118,7 @@ $total     = (int) $pagination['total'];
 @include('components.empty-state', ['icon' => 'bi-collection', 'title' => 'No MCQs yet', 'message' => 'Questions you add to the bank will show up here.'])
 @endif
 
-<script>
+<script nonce="<?= csp_nonce() ?>">
 (function () {
     var form = document.getElementById('mcqFilterForm');
     var subject = document.getElementById('f_subject');
