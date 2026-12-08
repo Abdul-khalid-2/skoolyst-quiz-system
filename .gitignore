@@ -8,3 +8,4 @@
 !/uploads/module-specific/.gitkeep
 /vendor/
 .phpunit.result.cache
+/node_modules/
