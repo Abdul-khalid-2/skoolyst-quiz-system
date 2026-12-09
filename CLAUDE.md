@@ -1,7 +1,7 @@
 # CLAUDE.md - Skoolyst MCQs (mcqs.skoolyst.com)
 
 Notes for Claude (and humans) so the next review/audit does not start from zero.
-Read this first, then verify with the commands in **"How to re-check"**. Last updated: 2026-12-08.
+Read this first, then verify with the commands in **"How to re-check"**. Last updated: 2026-12-09.
 
 ## 1. Project at a glance
 - Core PHP 8.3 MVC (no Laravel, no framework): `public/index.php` -> `app/Core/Router` -> Middleware -> Controller -> Service -> Model (PDO) -> `View` (own template engine, `{{ }}` auto-escapes).
@@ -58,6 +58,9 @@ Read this first, then verify with the commands in **"How to re-check"**. Last up
 - Typing practice page `/typing-practice` (`resources/views/pages/typing.php`, `public/assets/js/typing.js`, `public/assets/css/typing.css`). `main` has the redesign from commit `081487a` (level cards, stats bar, progress, result card; styles in `typing.css`). A different, fancier redesign written by Claude in a sandbox (hero, on-screen keyboard, result ring) was never pushed and is not in the repo.
 - Production `.env` must have: `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://mcqs.skoolyst.com`, `SESSION_SECURE=true`, `ADS_CACHE_TTL=120`; optional `CSP_MODE`, `HSTS_MAX_AGE`, `TRUSTED_PROXY_HEADER`, `CACHE_ENABLED`. `.env` is never committed.
 - Hostinger adds its own `content-security-policy: upgrade-insecure-requests` header; it coexists with our report-only policy.
+- Typing practice (`/typing-practice`, `resources/views/pages/typing.php`, `public/assets/{js/typing.js,css/typing.css}`): 3 levels, no timer, all client-side. Linked from navbar/footer, in sitemap.
+- `Router` answers HEAD like GET (no body) so uptime monitors/crawlers do not get 404 on `/sitemap.xml`. Navbar Login/Register links are `rel="nofollow"` (each page generated its own `?next=` URL, which showed up as ~100 "Blocked by robots.txt" URLs in Search Console).
+- Scoring rules live in `app/Services/ScoringService.php` (pure functions, unit tested); `PageController::practiceSubmit` and `mockTestsSubmit` call it.
 
 ## 5. How to re-check (copy/paste)
 **On the server** (`cd ~/domains/skoolyst.com/public_html/skoolyst_mcqs`):
@@ -86,3 +89,10 @@ Expected: HSTS present, `content-security-policy-report-only` present, no `x-pow
 - After editing `public/assets/css/style.css`, `app.js` or `smart-search.js`, run `npm run build:assets` and commit the `.min` files.
 - Keep `README`/docs in sync: `SECURITY-HARDENING.md` and `SPEED-OPTIMIZATION.md` have the per-branch details; this file is the index.
 - Owner prefers explanations in Roman Urdu, step by step, with exact commands and where to run them (project folder vs root).
+
+## 7. Testing (added 2026-12-09, see `tests/README.md`)
+What exists: 71 PHPUnit tests (scoring, CSRF, cache, `asset_min`, login throttle, `AuthService`, Router; SQLite in memory, no MySQL), a Playwright mobile smoke test (`tests/e2e`, own `package.json`, never on the server), an Apache Bench load script (`tests/load/run-ab.mjs`) and a manual phone checklist (`tests/MOBILE-CHECKLIST.md`).
+- Run locally only: `composer install` then `.\vendor\bin\phpunit`. The server uses `--no-dev`, so PHPUnit is not there. In the assistant sandbox the suite was run in php-wasm (PHP 8.3) with a small PHPUnit-compatible runner (71/71 passed); real PHPUnit has `failOnWarning` on, so the owner's first run may show warnings to fix.
+- Not covered yet: `AuthController::login` end to end, mock test submit endpoint (HTTP + DB), trailing-slash 301 (it `exit`s). Mobile script was validated against a fake local site only; the first run against the live site may report real layout problems.
+- Load test: run from the owner's PC (not the server), start with `--max 25`, off-peak, hPanel graphs open. Results of the first run are not recorded yet - add them here (req/s, p95, safe user count per page).
+- Re-check: `.\vendor\bin\phpunit` (expect all green), `cd tests/e2e; node mobile-check.mjs` (expect "Hard problems: 0").
