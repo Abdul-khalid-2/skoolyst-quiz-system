@@ -1,0 +1,13 @@
+{
+  "name": "skoolyst-mcqs-e2e",
+  "private": true,
+  "description": "Mobile checks for mcqs.skoolyst.com. Separate from the app: never installed on the server.",
+  "type": "module",
+  "scripts": {
+    "mobile": "node mobile-check.mjs",
+    "setup": "npx playwright install chromium"
+  },
+  "devDependencies": {
+    "playwright": "^1.63.0"
+  }
+}

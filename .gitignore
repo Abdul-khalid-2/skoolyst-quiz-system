@@ -10,3 +10,5 @@
 .phpunit.result.cache
 /node_modules/
 .phpunit.cache/
+/tests/e2e/output/
+/tests/e2e/node_modules/
