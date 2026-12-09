@@ -13,6 +13,7 @@ use Skoolyst\Models\PracticeAttempt;
 use Skoolyst\Models\Subject;
 use Skoolyst\Models\TestType;
 use Skoolyst\Models\Topic;
+use Skoolyst\Services\ScoringService;
 
 class PageController extends Controller {
     public function sitemap(): void {
@@ -345,28 +346,11 @@ class PageController extends Controller {
         $mcqIds = array_map(fn ($m) => (int) $m['id'], $mcqs);
         $optionsByMcq = Mcq::getOptionsForMany($mcqIds);
 
-        $correctCount = 0;
-        $answerRows = [];
-
-        foreach ($mcqIds as $mcqId) {
-            $selectedOptionId = isset($answers[$mcqId]) ? (int) $answers[$mcqId] : null;
-            $isCorrect = false;
-
-            if ($selectedOptionId !== null) {
-                foreach ($optionsByMcq[$mcqId] ?? [] as $option) {
-                    if ((int) $option['id'] === $selectedOptionId) {
-                        $isCorrect = (int) $option['is_correct'] === 1;
-                        break;
-                    }
-                }
-            }
-
-            if ($isCorrect) $correctCount++;
-            $answerRows[] = ['mcq_id' => $mcqId, 'option_id' => $selectedOptionId, 'is_correct' => $isCorrect];
-        }
-
-        $total = count($mcqIds);
-        $scorePercent = round($correctCount / $total * 100, 2);
+        $score = ScoringService::practice($mcqIds, $answers, $optionsByMcq);
+        $total = $score['total'];
+        $correctCount = $score['correct'];
+        $scorePercent = $score['scorePercent'];
+        $answerRows = $score['rows'];
         $userId = (int) auth_user()['id'];
 
         $attemptId = PracticeAttempt::record($userId, (int) $topic['subject_id'], (int) $topic['id'], $total, $correctCount, $scorePercent);
@@ -461,36 +445,11 @@ class PageController extends Controller {
         $optionsByMcq = Mcq::getOptionsForMany($questionIds);
         $negativeMarking = (bool) $mockTest['negative_marking'];
 
-        $correctCount = 0;
-        $netScore = 0.0;
-        $answerRows = [];
-
-        foreach ($questionIds as $mcqId) {
-            $selectedOptionId = isset($answers[$mcqId]) ? (int) $answers[$mcqId] : null;
-            $isMarked = !empty($marked[$mcqId]);
-            $isCorrect = false;
-
-            if ($selectedOptionId !== null) {
-                foreach ($optionsByMcq[$mcqId] ?? [] as $option) {
-                    if ((int) $option['id'] === $selectedOptionId) {
-                        $isCorrect = (int) $option['is_correct'] === 1;
-                        break;
-                    }
-                }
-            }
-
-            if ($isCorrect) {
-                $correctCount++;
-                $netScore += 1;
-            } elseif ($selectedOptionId !== null && $negativeMarking) {
-                $netScore -= 0.25;
-            }
-
-            $answerRows[] = ['mcq_id' => $mcqId, 'option_id' => $selectedOptionId, 'is_correct' => $isCorrect, 'marked' => $isMarked];
-        }
-
-        $total = count($questionIds);
-        $scorePercent = round(max(0, $netScore) / $total * 100, 2);
+        $score = ScoringService::mockTest($questionIds, $answers, $marked, $optionsByMcq, $negativeMarking);
+        $total = $score['total'];
+        $correctCount = $score['correct'];
+        $scorePercent = $score['scorePercent'];
+        $answerRows = $score['rows'];
         $userId = (int) auth_user()['id'];
 
         $attemptId = MockTestAttempt::record($userId, (int) $mockTest['id'], $total, $correctCount, $scorePercent, $timeTakenSeconds);
