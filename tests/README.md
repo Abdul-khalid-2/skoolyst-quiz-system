@@ -6,7 +6,7 @@ Sab kuch apne PC par chalta hai. **Server par kuch nahi chalana** (server par `c
 |---|---|---|---|
 | PHP unit tests (PHPUnit, SQLite, MySQL ki zaroorat nahi) | `tests/{Core,Helpers,Services}` | PC par, project folder mein | `composer install` phir `.\vendor\bin\phpunit` |
 | Mobile smoke test (Playwright, 3 phone sizes, screenshots) | `tests/e2e` | PC par | `cd tests/e2e; npm install; npx playwright install chromium; node mobile-check.mjs` |
-| Load test (Apache Bench, 5 se 100 users) | `tests/load` | PC par (server par nahi) | `node tests/load/run-ab.mjs` |
+| Load test (Node script, 5 se 100 users) | `tests/load` | PC par (server par nahi) | `node tests/load/run-load.mjs --max 25` |
 | Haath se mobile test | `tests/MOBILE-CHECKLIST.md` | Phone par | list dekho |
 
 ## 1. PHPUnit
@@ -35,14 +35,16 @@ node mobile-check.mjs http://localhost/...  # local copy
 - Output `tests/e2e/output/`: `report.md`, `report.json`, aur har page ka screenshot. Exit code 1 agar koi sakht masla ho.
 - Sirf parhta hai (login ya submit nahi karta), to live site par chalana mehfooz hai.
 
-## 3. Load test (Apache Bench)
-XAMPP mein `ab.exe` pehle se hai: `B:\xampp-8.2\apache\bin\ab.exe`.
+## 3. Load test (Node, koi package nahi)
+XAMPP ka `ab.exe` HTTPS nahi samajhta ("SSL not compiled in"), is liye hum apna chhota Node script use karte hain.
 ```
-node tests/load/run-ab.mjs --ab "B:\xampp-8.2\apache\bin\ab.exe" --max 25     # pehle chhota
-node tests/load/run-ab.mjs --ab "B:\xampp-8.2\apache\bin\ab.exe"              # phir 100 tak
+node tests/load/run-load.mjs --max 25     # pehle chhota
+node tests/load/run-load.mjs              # phir 100 tak
 ```
+- Project ki **root** folder se chalao (jahan `tests` folder dikhta hai), `tests\e2e` ke andar se nahi.
 - Shared hosting ka khayal: pehle `--max 25`, kam traffic ke waqt (raat), aur hosting panel (hPanel) mein CPU/RAM graph saath khula rakho.
 - Ye 5, 10, 25, 50, 100 users ke stages chalata hai, har stage ke darmiyan 8 second ruk'ta hai, aur khud ruk jata hai jab 2% se zyada errors aaein ya p95 5 second se upar jaye.
-- Output parhna: **req/s** (jitna zyada behtar), **p95 ms** (95% logon ko is se kam waqt laga; 1500 ms se neeche achha), **errors** (0 hona chahiye). Aakhir ki Summary batati hai har page kitne users tak theek raha.
+- Output parhna: **req/s** (jitna zyada behtar), **p95 ms** (95% logon ko is se kam waqt laga; 1500 ms se neeche achha), **errors** (0 hona chahiye; agar ho to saath mein status code dikhta hai, jaise `{"503":12}`). Aakhir ki Summary batati hai har page kitne users tak theek raha.
 - Sirf GET pages test hote hain. Login ya quiz submit par load test mat chalao (spam attempts DB mein jama honge).
 - Hostinger kabhi kabhi ek IP se bahut requests par rok deta hai. Agar achanak sab errors aane lagein to 15-30 minute ruk kar dobara chalao.
+- Local XAMPP copy par bhi chal sakta hai: `node tests/load/run-load.mjs http://localhost/skoolyst-mcqs/public --max 25`.
