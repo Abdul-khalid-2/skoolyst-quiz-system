@@ -88,6 +88,28 @@ final class CacheTest extends TestCase {
         $this->assertSame(1, $calls);
     }
 
+    public function testNullIsNeverStoredWhenCacheNullIsFalse(): void {
+        // Used for "slug not found": random URLs probed by bots must not fill the cache folder.
+        $key = $this->key();
+        $calls = 0;
+        $compute = function () use (&$calls) { $calls++; return null; };
+
+        $this->assertNull(cache_remember($key, 60, $compute, false));
+        $this->assertNull(cache_remember($key, 60, $compute, false));
+        $this->assertSame(2, $calls);
+        $this->assertFileDoesNotExist($this->fileFor($key));
+    }
+
+    public function testFoundValueIsStillCachedWhenCacheNullIsFalse(): void {
+        $key = $this->key();
+        $calls = 0;
+        $compute = function () use (&$calls) { $calls++; return ['topic' => 'magnetism']; };
+
+        cache_remember($key, 60, $compute, false);
+        $this->assertSame(['topic' => 'magnetism'], cache_remember($key, 60, $compute, false));
+        $this->assertSame(1, $calls);
+    }
+
     public function testUnicodeSurvivesTheRoundTrip(): void {
         $key = $this->key();
         cache_remember($key, 60, fn () => ['title' => 'اردو گرامر']);

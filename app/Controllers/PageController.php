@@ -16,6 +16,9 @@ use Skoolyst\Models\Topic;
 use Skoolyst\Services\ScoringService;
 
 class PageController extends Controller {
+    /** Public detail pages (topic, practice, subject, mock test) cache their DB reads this long; admin edits flush it. */
+    private const PAGE_CACHE_TTL = 300;
+
     public function sitemap(): void {
         $xml = (string) cache_remember('sitemap.xml', 3600, fn () => $this->buildSitemap());
 
@@ -177,22 +180,27 @@ class PageController extends Controller {
     }
 
     public function subjectsShow(string $slug): void {
-        $subject = Subject::findBySlug($slug);
+        $data = cache_remember('page:subject:' . $slug, self::PAGE_CACHE_TTL, function () use ($slug) {
+            $subject = Subject::findBySlug($slug);
+            if ($subject === null) return null;
 
-        if ($subject === null) {
+            return [
+                'subject' => $subject,
+                'topics' => Topic::forSubject((int) $subject['id']),
+                'difficulty' => Subject::difficultyBreakdown((int) $subject['id']),
+                'relatedTestTypes' => Subject::relatedTestTypes((int) $subject['id']),
+                'mcqCount' => Subject::mcqCount((int) $subject['id']),
+                'topicCount' => Subject::topicCount((int) $subject['id']),
+                'mockTestCount' => Subject::mockTestCount((int) $subject['id']),
+            ];
+        }, false);
+
+        if ($data === null) {
             $this->notFound();
             return;
         }
 
-        $this->view('pages.subjects.show', [
-            'subject' => $subject,
-            'topics' => Topic::forSubject((int) $subject['id']),
-            'difficulty' => Subject::difficultyBreakdown((int) $subject['id']),
-            'relatedTestTypes' => Subject::relatedTestTypes((int) $subject['id']),
-            'mcqCount' => Subject::mcqCount((int) $subject['id']),
-            'topicCount' => Subject::topicCount((int) $subject['id']),
-            'mockTestCount' => Subject::mockTestCount((int) $subject['id']),
-        ]);
+        $this->view('pages.subjects.show', $data);
     }
 
     public function testTypesIndex(): void {
@@ -263,20 +271,25 @@ class PageController extends Controller {
     }
 
     public function topicsShow(string $slug): void {
-        $topic = Topic::findBySlugGlobal($slug);
+        $data = $this->topicPagePayload($slug);
 
-        if ($topic === null) {
+        if ($data === null) {
             $this->notFound();
             return;
         }
 
-        $mcqs = Mcq::forTopic((int) $topic['id']);
+        $this->view('pages.topics.show', $data);
+    }
 
-        $this->view('pages.topics.show', [
-            'topic' => $topic,
-            'mcqs' => $mcqs,
-            'mcqOptions' => $this->optionsByMcqId($mcqs),
-        ]);
+    /** Topic + its MCQs + options: the same public data for the topic page and the practice page. */
+    private function topicPagePayload(string $slug): ?array {
+        return cache_remember('page:topic:' . $slug, self::PAGE_CACHE_TTL, function () use ($slug) {
+            $topic = Topic::findBySlugGlobal($slug);
+            if ($topic === null) return null;
+
+            $mcqs = Mcq::forTopic((int) $topic['id']);
+            return ['topic' => $topic, 'mcqs' => $mcqs, 'mcqOptions' => $this->optionsByMcqId($mcqs)];
+        }, false);
     }
 
     public function topicsResult(string $slug): void {
@@ -308,20 +321,14 @@ class PageController extends Controller {
     }
 
     public function practice(string $slug): void {
-        $topic = Topic::findBySlugGlobal($slug);
+        $data = $this->topicPagePayload($slug);
 
-        if ($topic === null) {
+        if ($data === null) {
             $this->notFound();
             return;
         }
 
-        $mcqs = Mcq::forTopic((int) $topic['id']);
-
-        $this->view('pages.practice', [
-            'topic' => $topic,
-            'mcqs' => $mcqs,
-            'mcqOptions' => $this->optionsByMcqId($mcqs),
-        ]);
+        $this->view('pages.practice', $data);
     }
 
     public function practiceSubmit(string $slug): void {
@@ -387,19 +394,24 @@ class PageController extends Controller {
     }
 
     public function mockTestsShow(string $slug): void {
-        $mockTest = MockTest::findBySlugWithTestType($slug);
+        $data = cache_remember('page:mock-test:' . $slug, self::PAGE_CACHE_TTL, function () use ($slug) {
+            $mockTest = MockTest::findBySlugWithTestType($slug);
+            if ($mockTest === null) return null;
 
-        if ($mockTest === null) {
+            return [
+                'mockTest' => $mockTest,
+                'subjectBreakdown' => MockTest::subjectBreakdown((int) $mockTest['id']),
+                'questionCount' => MockTest::linkedQuestionCount((int) $mockTest['id']),
+                'attemptCount' => MockTest::attemptCount((int) $mockTest['id']),
+            ];
+        }, false);
+
+        if ($data === null) {
             $this->notFound();
             return;
         }
 
-        $this->view('pages.mock-tests.show', [
-            'mockTest' => $mockTest,
-            'subjectBreakdown' => MockTest::subjectBreakdown((int) $mockTest['id']),
-            'questionCount' => MockTest::linkedQuestionCount((int) $mockTest['id']),
-            'attemptCount' => MockTest::attemptCount((int) $mockTest['id']),
-        ]);
+        $this->view('pages.mock-tests.show', $data);
     }
 
     public function mockTestsTake(string $slug): void {
