@@ -20,7 +20,11 @@ function cache_dir(): string {
     return dirname(__DIR__, 2) . '/storage/cache/data';
 }
 
-function cache_remember(string $key, int $ttlSeconds, callable $compute): mixed {
+/**
+ * $cacheNull = false means a null result (for example "slug not found") is returned but never stored,
+ * so bots probing random URLs cannot fill the cache folder with 404 entries.
+ */
+function cache_remember(string $key, int $ttlSeconds, callable $compute, bool $cacheNull = true): mixed {
     if ($ttlSeconds <= 0 || !cache_enabled()) {
         return $compute();
     }
@@ -36,6 +40,10 @@ function cache_remember(string $key, int $ttlSeconds, callable $compute): mixed 
     }
 
     $value = $compute();
+
+    if ($value === null && !$cacheNull) {
+        return null;
+    }
 
     try {
         $dir = cache_dir();

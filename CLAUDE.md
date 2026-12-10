@@ -1,7 +1,7 @@
 # CLAUDE.md - Skoolyst MCQs (mcqs.skoolyst.com)
 
 Notes for Claude (and humans) so the next review/audit does not start from zero.
-Read this first, then verify with the commands in **"How to re-check"**. Last updated: 2026-12-09.
+Read this first, then verify with the commands in **"How to re-check"**. Last updated: 2026-12-10.
 
 ## 1. Project at a glance
 - Core PHP 8.3 MVC (no Laravel, no framework): `public/index.php` -> `app/Core/Router` -> Middleware -> Controller -> Service -> Model (PDO) -> `View` (own template engine, `{{ }}` auto-escapes).
@@ -60,6 +60,7 @@ Read this first, then verify with the commands in **"How to re-check"**. Last up
 - Hostinger adds its own `content-security-policy: upgrade-insecure-requests` header; it coexists with our report-only policy.
 - Typing practice (`/typing-practice`, `resources/views/pages/typing.php`, `public/assets/{js/typing.js,css/typing.css}`): 3 levels, no timer, all client-side. Linked from navbar/footer, in sitemap.
 - `Router` answers HEAD like GET (no body) so uptime monitors/crawlers do not get 404 on `/sitemap.xml`. Navbar Login/Register links are `rel="nofollow"` (each page generated its own `?next=` URL, which showed up as ~100 "Blocked by robots.txt" URLs in Search Console).
+- Public detail pages (`topicsShow`, `practice`, `subjectsShow`, `mockTestsShow`) cache their DB reads for 5 minutes (`cache_remember(..., false)`: a "not found" result is never cached, so bots cannot fill the cache folder). Admin POSTs flush the cache. Mock-test attempt counts can be up to 5 minutes stale.
 - Scoring rules live in `app/Services/ScoringService.php` (pure functions, unit tested); `PageController::practiceSubmit` and `mockTestsSubmit` call it.
 
 ## 5. How to re-check (copy/paste)
@@ -94,5 +95,5 @@ Expected: HSTS present, `content-security-policy-report-only` present, no `x-pow
 What exists: 71 PHPUnit tests (scoring, CSRF, cache, `asset_min`, login throttle, `AuthService`, Router; SQLite in memory, no MySQL), a Playwright mobile smoke test (`tests/e2e`, own `package.json`, never on the server), a dependency-free Node load script (`tests/load/run-load.mjs`; XAMPP's `ab.exe` has no HTTPS support, so Apache Bench is not used) and a manual phone checklist (`tests/MOBILE-CHECKLIST.md`).
 - Run locally only: `composer install` then `.\vendor\bin\phpunit`. The server uses `--no-dev`, so PHPUnit is not there. In the assistant sandbox the suite was run in php-wasm (PHP 8.3) with a small PHPUnit-compatible runner (71/71 passed); real PHPUnit has `failOnWarning` on, so the owner's first run may show warnings to fix.
 - Not covered yet: `AuthController::login` end to end, mock test submit endpoint (HTTP + DB), trailing-slash 301 (it `exit`s). Mobile script was validated against a fake local site only; the first run against the live site may report real layout problems.
-- Load test: run from the owner's PC (not the server), start with `--max 25`, off-peak, hPanel graphs open. Results of the first run are not recorded yet - add them here (req/s, p95, safe user count per page).
+- Load test: run from the owner's PC (not the server), start with `--max 25`, off-peak, hPanel graphs open. First run (2026-12-09, live site, before the page cache above): `/`, `/typing-practice`, `/sitemap.xml` were fine at 25 users (about 45-50 req/s, p95 about 1.1-1.4 s, 0 errors). Every DB-backed page (`/topics/x`, `/practice/x`, `/subjects/x`, `/mock-tests/x`) was fine at 5 users but returned **HTTP 500 for 26-38% of requests at 10 concurrent users**, while hPanel CPU/RAM barely moved. So the limit is probably not CPU/RAM but something per-connection (MySQL `max_user_connections`, entry/PHP process limit) or an uncaught exception under concurrency. Root cause NOT confirmed: read `storage/logs/app-YYYY-MM-DD.log` on the server for the load-test time window. The page cache should remove most DB connections for these pages; re-run `node tests/load/run-load.mjs --max 25` after deploying it and record the numbers here.
 - Re-check: `.\vendor\bin\phpunit` (expect all green), `cd tests/e2e; node mobile-check.mjs` (expect "Hard problems: 0").
