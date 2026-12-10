@@ -8,7 +8,7 @@ use RuntimeException;
 use Skoolyst\Core\Router;
 
 final class RouterTest extends TestCase {
-    private function run(Router $router, string $method, string $uri): string {
+    private function dispatchAndCapture(Router $router, string $method, string $uri): string {
         $level = ob_get_level();
         ob_start();
         try {
@@ -25,14 +25,14 @@ final class RouterTest extends TestCase {
         $router = new Router();
         $router->get('/topics/{slug}', function (string $slug) { echo "topic:$slug"; });
 
-        $this->assertSame('topic:magnetism', $this->run($router, 'GET', '/topics/magnetism'));
+        $this->assertSame('topic:magnetism', $this->dispatchAndCapture($router, 'GET', '/topics/magnetism'));
     }
 
     public function testSeveralParametersArePassedInOrder(): void {
         $router = new Router();
         $router->get('/test-types/{type}/subjects/{subject}', function (string $type, string $subject) { echo "$type|$subject"; });
 
-        $this->assertSame('mdcat|biology', $this->run($router, 'GET', '/test-types/mdcat/subjects/biology'));
+        $this->assertSame('mdcat|biology', $this->dispatchAndCapture($router, 'GET', '/test-types/mdcat/subjects/biology'));
     }
 
     public function testQueryStringDoesNotBreakMatching(): void {
@@ -40,7 +40,7 @@ final class RouterTest extends TestCase {
         $router->get('/search', function () { echo 'search:' . ($_GET['q'] ?? ''); });
         $_GET['q'] = 'urdu';
 
-        $this->assertSame('search:urdu', $this->run($router, 'GET', '/search?q=urdu'));
+        $this->assertSame('search:urdu', $this->dispatchAndCapture($router, 'GET', '/search?q=urdu'));
         unset($_GET['q']);
     }
 
@@ -49,9 +49,9 @@ final class RouterTest extends TestCase {
         $calls = 0;
         $router->get('/sitemap.xml', function () use (&$calls) { $calls++; echo '<urlset/>'; });
 
-        $this->assertSame('', $this->run($router, 'HEAD', '/sitemap.xml'));
+        $this->assertSame('', $this->dispatchAndCapture($router, 'HEAD', '/sitemap.xml'));
         $this->assertSame(1, $calls);
-        $this->assertSame('<urlset/>', $this->run($router, 'GET', '/sitemap.xml'));
+        $this->assertSame('<urlset/>', $this->dispatchAndCapture($router, 'GET', '/sitemap.xml'));
     }
 
     public function testPostRoutesAreNotReachableWithGet(): void {
@@ -60,7 +60,7 @@ final class RouterTest extends TestCase {
         $router = new Router();
         $router->post('/practice/{slug}/submit', function (string $slug) { echo "saved:$slug"; });
 
-        $this->assertSame('saved:geometry', $this->run($router, 'POST', '/practice/geometry/submit'));
+        $this->assertSame('saved:geometry', $this->dispatchAndCapture($router, 'POST', '/practice/geometry/submit'));
     }
 
     public function testMiddlewareRunsBeforeTheHandlerAndCanStopTheRequest(): void {
@@ -69,7 +69,7 @@ final class RouterTest extends TestCase {
         $router->get('/dashboard', function () { echo 'secret'; }, [$deny]);
 
         $this->expectException(RuntimeException::class);
-        $this->run($router, 'GET', '/dashboard');
+        $this->dispatchAndCapture($router, 'GET', '/dashboard');
     }
 
     public function testNamedRoutesBuildUrlsWithParameters(): void {
@@ -91,7 +91,7 @@ final class RouterTest extends TestCase {
         $seen = null;
         $router->get('/x', function () use (&$seen) { $seen = Router::currentRouteName(); })->name('phpunit.current');
 
-        $this->run($router, 'GET', '/x');
+        $this->dispatchAndCapture($router, 'GET', '/x');
         $this->assertSame('phpunit.current', $seen);
     }
 }
