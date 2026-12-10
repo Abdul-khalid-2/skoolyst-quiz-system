@@ -26,29 +26,29 @@ final class SecurityTest extends TestCase {
         if ($this->oldErrorLog !== false) ini_set('error_log', $this->oldErrorLog);
     }
 
-    private function fail(string $email, int $times): void {
+    private function recordFailedLogins(string $email, int $times): void {
         for ($i = 0; $i < $times; $i++) login_record_failure($email);
     }
 
     // ---- throttle: per email ----
 
     public function testFourFailuresAreStillAllowed(): void {
-        $this->fail('a@x.com', 4);
+        $this->recordFailedLogins('a@x.com', 4);
         $this->assertFalse(login_is_throttled('a@x.com'));
     }
 
     public function testFifthFailureLocksTheEmail(): void {
-        $this->fail('a@x.com', 5);
+        $this->recordFailedLogins('a@x.com', 5);
         $this->assertTrue(login_is_throttled('a@x.com'));
     }
 
     public function testEmailIsNormalisedBeforeCounting(): void {
-        $this->fail('  A@X.com ', 5);
+        $this->recordFailedLogins('  A@X.com ', 5);
         $this->assertTrue(login_is_throttled('a@x.com'));
     }
 
     public function testOtherEmailFromAnotherIpIsNotLocked(): void {
-        $this->fail('a@x.com', 5);
+        $this->recordFailedLogins('a@x.com', 5);
         $_SERVER['REMOTE_ADDR'] = '198.51.100.9';
         $this->assertFalse(login_is_throttled('b@x.com'));
     }
@@ -77,21 +77,21 @@ final class SecurityTest extends TestCase {
     }
 
     public function testSuccessfulLoginClearsThatEmailsFailures(): void {
-        $this->fail('a@x.com', 5);
+        $this->recordFailedLogins('a@x.com', 5);
         login_clear_failures('a@x.com');
         $this->assertFalse(login_is_throttled('a@x.com'));
     }
 
     public function testClearingOneEmailKeepsOthers(): void {
-        $this->fail('a@x.com', 2);
-        $this->fail('b@x.com', 3);
+        $this->recordFailedLogins('a@x.com', 2);
+        $this->recordFailedLogins('b@x.com', 3);
         login_clear_failures('a@x.com');
         $count = (int) $this->pdo->query('SELECT COUNT(*) FROM mcq_login_attempts')->fetchColumn();
         $this->assertSame(3, $count);
     }
 
     public function testOnlyHashesAreStoredNeverTheRawEmailOrIp(): void {
-        $this->fail('secret@x.com', 1);
+        $this->recordFailedLogins('secret@x.com', 1);
         $row = $this->pdo->query('SELECT * FROM mcq_login_attempts')->fetch(PDO::FETCH_ASSOC);
         $this->assertSame(64, strlen($row['email_hash']));
         $this->assertSame(64, strlen($row['ip_hash']));
