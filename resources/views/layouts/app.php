@@ -60,5 +60,6 @@ $__siteSchema = site_schema_graph($__siteName);
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="{{ asset_min('assets/js/app.js') }}"></script>
     @yield('extra_js')
+    @include('components.webmcp')
 </body>
 </html>
