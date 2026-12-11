@@ -48,7 +48,7 @@ $practiceSchema = [
     '@type'             => 'Quiz',
     'name'              => 'Practice ' . $topic['name'] . ' MCQs',
     'description'       => 'Practice ' . $topic['name'] . ' MCQs with instant feedback and detailed explanations. Part of ' . $topic['subject_name'] . '.',
-    'url'               => htmlspecialchars(canonical_url(), ENT_QUOTES, 'UTF-8'),
+    'url'               => canonical_url(),
     'educationalLevel'  => ucfirst($topic['difficulty']),
     'numberOfQuestions' => count($mcqs),
     'about'             => [
@@ -58,7 +58,7 @@ $practiceSchema = [
     'provider' => [
         '@type' => 'Organization',
         'name'  => 'Skoolyst MCQs',
-        'url'   => htmlspecialchars(base_url(), ENT_QUOTES, 'UTF-8'),
+        'url'   => base_url(),
     ],
     'interactivityType'   => 'active',
     'learningResourceType'=> 'quiz',

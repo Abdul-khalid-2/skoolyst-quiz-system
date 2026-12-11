@@ -10,32 +10,7 @@ $__canonical = \Skoolyst\Core\View::yieldSection('canonical', canonical_url());
 $__robots = \Skoolyst\Core\View::yieldSection('robots', 'index, follow, max-image-preview:large');
 $__ogImage = absolute_asset(\Skoolyst\Core\View::yieldSection('og_image', (string) config('seo.og_image', 'assets/images/og-default.jpg')));
 $__ogType = \Skoolyst\Core\View::yieldSection('og_type', 'website');
-$__siteSchema = [
-    '@context' => 'https://schema.org',
-    '@graph' => [
-        [
-            '@type' => 'Organization',
-            '@id' => base_url() . '/#organization',
-            'name' => $__siteName,
-            'url' => base_url() . '/',
-            'logo' => absolute_asset('favicon.png'),
-            'parentOrganization' => ['@type' => 'Organization', 'name' => 'Skoolyst', 'url' => config('seo.parent_site', 'https://skoolyst.com')],
-        ],
-        [
-            '@type' => 'WebSite',
-            '@id' => base_url() . '/#website',
-            'name' => $__siteName,
-            'url' => base_url() . '/',
-            'inLanguage' => 'en-PK',
-            'publisher' => ['@id' => base_url() . '/#organization'],
-            'potentialAction' => [
-                '@type' => 'SearchAction',
-                'target' => ['@type' => 'EntryPoint', 'urlTemplate' => base_url() . '/search?q={search_term_string}'],
-                'query-input' => 'required name=search_term_string',
-            ],
-        ],
-    ],
-];
+$__siteSchema = site_schema_graph($__siteName);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -65,7 +40,7 @@ $__siteSchema = [
     <meta name="twitter:description" content="<?= htmlspecialchars($__description, ENT_QUOTES, 'UTF-8') ?>" />
     <meta name="twitter:image" content="<?= htmlspecialchars($__ogImage, ENT_QUOTES, 'UTF-8') ?>" />
 
-    <script type="application/ld+json"><?= json_encode($__siteSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?></script>
+    <script type="application/ld+json"><?= schema_json($__siteSchema) ?></script>
     @yield('schema')
 
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />

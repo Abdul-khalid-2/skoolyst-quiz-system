@@ -17,7 +17,7 @@ $mockTestSchema = [
     '@type'             => 'Quiz',
     'name'              => $mockTest['title'],
     'description'       => $metaDescription,
-    'url'               => htmlspecialchars(canonical_url(), ENT_QUOTES, 'UTF-8'),
+    'url'               => canonical_url(),
     'educationalLevel'  => ucfirst($mockTest['difficulty']),
     'numberOfQuestions' => (int) $questionCount,
     'timeRequired'      => 'PT' . (int) $mockTest['duration_minutes'] . 'M',
@@ -26,7 +26,7 @@ $mockTestSchema = [
     'provider' => [
         '@type' => 'Organization',
         'name'  => 'Skoolyst MCQs',
-        'url'   => htmlspecialchars(base_url(), ENT_QUOTES, 'UTF-8'),
+        'url'   => base_url(),
     ],
     'educationalAlignment' => [
         '@type'         => 'AlignmentObject',
