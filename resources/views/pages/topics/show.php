@@ -15,7 +15,7 @@ $quizSchema = [
     '@type'             => 'Quiz',
     'name'              => $topic['name'],
     'description'       => plain_excerpt($topic['description'] ?? null, 300) ?: ('Practice ' . $topic['name'] . ' MCQs as part of ' . $topic['subject_name'] . '.'),
-    'url'               => htmlspecialchars(canonical_url(), ENT_QUOTES, 'UTF-8'),
+    'url'               => canonical_url(),
     'educationalLevel'  => ucfirst($topic['difficulty']),
     'numberOfQuestions' => count($mcqs),
     'about'             => [
@@ -25,7 +25,7 @@ $quizSchema = [
     'provider' => [
         '@type' => 'Organization',
         'name'  => 'Skoolyst MCQs',
-        'url'   => htmlspecialchars(base_url(), ENT_QUOTES, 'UTF-8'),
+        'url'   => base_url(),
     ],
     'hasPart' => array_values(array_map(fn($mcq) => [
         '@type'            => 'Question',

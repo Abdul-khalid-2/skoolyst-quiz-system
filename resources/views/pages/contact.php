@@ -4,6 +4,10 @@
 @section('title', 'Contact Us')
 @section('meta_description', $metaDescription)
 
+@section('schema')
+<script type="application/ld+json"><?= schema_json(page_type_schema('ContactPage', 'Contact Skoolyst MCQs', canonical_url())) ?></script>
+@endsection
+
 @section('content')
 @include('components.breadcrumb', ['breadcrumbs' => [['label' => 'Contact', 'url' => '#']]])
 
