@@ -19,7 +19,6 @@ $mockTestSchema = [
     'description'       => $metaDescription,
     'url'               => canonical_url(),
     'educationalLevel'  => ucfirst($mockTest['difficulty']),
-    'numberOfQuestions' => (int) $questionCount,
     'timeRequired'      => 'PT' . (int) $mockTest['duration_minutes'] . 'M',
     'interactivityType'    => 'active',
     'learningResourceType' => 'quiz',

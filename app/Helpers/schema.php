@@ -30,6 +30,7 @@ function site_schema_graph(string $siteName): array {
         'name' => $siteName,
         'url' => base_url() . '/',
         'logo' => absolute_asset('favicon.png'),
+        'image' => absolute_asset('favicon.png'),
         'parentOrganization' => ['@type' => 'Organization', 'name' => 'Skoolyst', 'url' => config('seo.parent_site', 'https://skoolyst.com')],
     ];
     if ($email !== '') $organization['email'] = $email;

@@ -50,7 +50,6 @@ $practiceSchema = [
     'description'       => 'Practice ' . $topic['name'] . ' MCQs with instant feedback and detailed explanations. Part of ' . $topic['subject_name'] . '.',
     'url'               => canonical_url(),
     'educationalLevel'  => ucfirst($topic['difficulty']),
-    'numberOfQuestions' => count($mcqs),
     'about'             => [
         '@type' => 'Thing',
         'name'  => $topic['subject_name'],
