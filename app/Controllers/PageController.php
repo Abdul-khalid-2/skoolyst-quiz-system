@@ -41,6 +41,7 @@ class PageController extends Controller {
             ['loc' => route('mock-tests.index'), 'priority' => '0.8', 'changefreq' => 'weekly'],
             ['loc' => route('typing'), 'priority' => '0.6', 'changefreq' => 'monthly'],
             ['loc' => route('about'), 'priority' => '0.3', 'changefreq' => 'yearly'],
+            ['loc' => route('contact'), 'priority' => '0.3', 'changefreq' => 'yearly'],
             ['loc' => route('privacy-policy'), 'priority' => '0.3', 'changefreq' => 'yearly'],
             ['loc' => route('terms'), 'priority' => '0.3', 'changefreq' => 'yearly'],
         ];
@@ -81,6 +82,8 @@ class PageController extends Controller {
     }
 
     public function about(): void { $this->view('pages.about'); }
+
+    public function contact(): void { $this->view('pages.contact'); }
 
     public function typingPractice(): void { $this->view('pages.typing'); }
 
