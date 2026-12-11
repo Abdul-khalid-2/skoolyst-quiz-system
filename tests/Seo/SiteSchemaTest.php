@@ -60,4 +60,17 @@ final class SiteSchemaTest extends TestCase {
         $this->assertStringContainsString('site_schema_graph(', $layout);
         $this->assertStringNotContainsString('SearchAction', $layout);
     }
+
+    public function testOrganizationImageIsTheExistingLogo(): void {
+        $org = $this->node(site_schema_graph('Skoolyst MCQs'), 'Organization');
+        $this->assertSame($org['logo'], $org['image']);
+    }
+
+    public function testQuizSchemasDoNotUseUnknownNumberOfQuestions(): void {
+        // schema.org Quiz has no numberOfQuestions: the Rich Results Test reports it as an error.
+        $root = dirname(__DIR__, 2) . '/resources/views/pages';
+        foreach (['topics/show.php', 'practice.php', 'mock-tests/show.php'] as $file) {
+            $this->assertStringNotContainsString('numberOfQuestions', (string) file_get_contents("$root/$file"), $file);
+        }
+    }
 }

@@ -17,7 +17,6 @@ $quizSchema = [
     'description'       => plain_excerpt($topic['description'] ?? null, 300) ?: ('Practice ' . $topic['name'] . ' MCQs as part of ' . $topic['subject_name'] . '.'),
     'url'               => canonical_url(),
     'educationalLevel'  => ucfirst($topic['difficulty']),
-    'numberOfQuestions' => count($mcqs),
     'about'             => [
         '@type' => 'Thing',
         'name'  => $topic['subject_name'],
