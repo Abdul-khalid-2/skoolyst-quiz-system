@@ -8,6 +8,7 @@ use Skoolyst\Core\Router;
 
 Session::start();
 send_security_headers();
+send_discovery_headers(Request::method(), Request::uri());
 
 $router = new Router();
 

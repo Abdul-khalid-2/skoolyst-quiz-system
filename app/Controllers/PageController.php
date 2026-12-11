@@ -104,6 +104,25 @@ class PageController extends Controller {
             ];
         });
 
+        // The same URL can answer HTML or Markdown, so caches must key on Accept.
+        header('Vary: Accept');
+        if (request_accepts_markdown((string) ($_SERVER['HTTP_ACCEPT'] ?? ''))) {
+            header('Content-Type: text/markdown; charset=utf-8');
+            echo home_markdown($data, [
+                'test_types' => route('test-types.index'),
+                'mock_tests' => route('mock-tests.index'),
+                'subjects' => route('subjects.index'),
+                'search' => route('search'),
+                'about' => route('about'),
+                'contact' => route('contact'),
+                'privacy' => route('privacy-policy'),
+                'terms' => route('terms'),
+                'subject' => fn(string $slug): string => route('subjects.show', $slug),
+                'test_type' => fn(string $slug): string => route('test-types.show', $slug),
+            ], (string) config('seo.contact_email', ''), (string) config('seo.contact_phone', ''), (string) config('seo.contact_phone_display', ''));
+            return;
+        }
+
         $this->view('pages.index', $data);
     }
 
