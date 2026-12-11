@@ -32,7 +32,7 @@
                 <h2>Part of Skoolyst</h2>
                 <p>Skoolyst MCQs is one of the products in the Skoolyst education ecosystem. Learn more about the wider platform at <a href="https://skoolyst.com">skoolyst.com</a>.</p>
 
-                <p class="text-secondary-custom mt-4">See also our <a href="{{ route('privacy-policy') }}">Privacy Policy</a> and <a href="{{ route('terms') }}">Terms of Service</a>.</p>
+                <p class="text-secondary-custom mt-4">See also our <a href="{{ route('contact') }}">Contact</a> page, <a href="{{ route('privacy-policy') }}">Privacy Policy</a> and <a href="{{ route('terms') }}">Terms of Service</a>.</p>
             </div>
         </div>
     </div>

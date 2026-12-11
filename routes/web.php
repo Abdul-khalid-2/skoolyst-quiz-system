@@ -21,6 +21,7 @@ $router->get('/ads/impression/{id}', [AdController::class, 'impression'])->name(
 $router->get('/sitemap.xml', [PageController::class, 'sitemap'])->name('sitemap');
 
 $router->get('/about', [PageController::class, 'about'])->name('about');
+$router->get('/contact', [PageController::class, 'contact'])->name('contact');
 $router->get('/typing-practice', [PageController::class, 'typingPractice'])->name('typing');
 $router->get('/terms', [PageController::class, 'terms'])->name('terms');
 $router->get('/privacy-policy', [PageController::class, 'privacyPolicy'])->name('privacy-policy');

@@ -26,6 +26,7 @@ The complete, always up-to-date list of every subject, test type, topic and mock
 - [About](https://mcqs.skoolyst.com/about): What Skoolyst MCQs is and who it is for.
 - [Privacy policy](https://mcqs.skoolyst.com/privacy-policy): How user data is handled.
 - [Terms](https://mcqs.skoolyst.com/terms): Terms of use.
+- [Contact](https://mcqs.skoolyst.com/contact): How to reach the Skoolyst team (email and phone).
 
 ## Optional
 
