@@ -91,6 +91,20 @@ function meta_description(string $text, int $max = 158): string {
     return rtrim($cut, " ,;:-.") . '…';
 }
 
+/**
+ * Page title "Main - Context". Google shows about 60 characters, and the layout
+ * adds " | <site name>" to every title. If the full title would be longer than
+ * $max, the " - Context" part is dropped and only the main part is kept.
+ */
+function title_with_context(string $main, string $context, int $max = 60, ?string $siteName = null): string {
+    $main = trim($main);
+    $context = trim($context);
+    if ($context === '') return $main;
+    $site = $siteName ?? (string) config('seo.site_name', 'Skoolyst MCQs');
+    $full = $main . ' - ' . $context;
+    return mb_strlen($full . ' | ' . $site) > $max ? $main : $full;
+}
+
 /** Absolute URL for a stored asset (OG image etc). */
 function absolute_asset(string $path): string {
     if (preg_match('#^https?://#i', $path)) return $path;

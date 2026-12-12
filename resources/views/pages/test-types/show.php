@@ -1,9 +1,9 @@
 @extends('layouts.app')
 
 <?php
-$metaDescription = $testType['name'] . ' MCQs with answers: ' . (int) $mcqCount . ' practice questions across ' . (int) $topicCount . ' topics, plus ' . (int) $mockTestCount . ' mock tests. Free on Skoolyst MCQs.';
+$metaDescription = $testType['name'] . ' MCQs with answers: ' . (int) $mcqCount . ' practice questions across ' . (int) $topicCount . ' topics' . ((int) $mockTestCount > 0 ? ', plus ' . (int) $mockTestCount . ' mock ' . ((int) $mockTestCount === 1 ? 'test' : 'tests') : '') . '. Free on Skoolyst MCQs.';
 ?>
-@section('title', $testType['name'] . ' MCQs - Free Practice and Mock Tests')
+@section('title', title_with_context($testType['name'] . ' MCQs', 'Free Practice and Mock Tests'))
 @section('meta_description', $metaDescription)
 
 @section('content')

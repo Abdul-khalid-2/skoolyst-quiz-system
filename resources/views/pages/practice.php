@@ -3,7 +3,7 @@
 <?php
 $metaDescription = 'Practice ' . $topic['name'] . ' MCQs online with instant feedback and explanations. ' . $topic['subject_name'] . ' practice test on Skoolyst MCQs.';
 ?>
-@section('title', 'Practice ' . $topic['name'] . ' MCQs Online - ' . $topic['subject_name'])
+@section('title', title_with_context('Practice ' . $topic['name'] . ' MCQs Online', (string) $topic['subject_name']))
 @section('meta_description', $metaDescription)
 
 @section('schema')

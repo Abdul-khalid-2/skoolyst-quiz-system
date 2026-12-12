@@ -4,7 +4,7 @@
 $canonicalUrl = route('topics.show', $topic['slug']);
 $metaDescription = $topic['name'] . ' MCQs for ' . $testType['name'] . ' ' . $subject['name'] . ' with answers and explanations on Skoolyst MCQs.';
 ?>
-@section('title', $topic['name'] . ' MCQs - ' . $testType['name'] . ' ' . $subject['name'])
+@section('title', title_with_context($topic['name'] . ' MCQs', $testType['name'] . ' ' . $subject['name']))
 @section('meta_description', $metaDescription)
 @section('canonical', $canonicalUrl)
 
