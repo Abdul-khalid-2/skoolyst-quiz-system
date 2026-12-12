@@ -4,7 +4,7 @@ Sab kuch apne PC par chalta hai. **Server par kuch nahi chalana** (server par `c
 
 | Kya | Folder | Kahan chalana hai | Command |
 |---|---|---|---|
-| PHP unit tests (PHPUnit, SQLite, MySQL ki zaroorat nahi) | `tests/{Core,Helpers,Services}` | PC par, project folder mein | `composer install` phir `.\vendor\bin\phpunit` |
+| PHP unit tests (PHPUnit, SQLite, MySQL ki zaroorat nahi) | `tests/{Core,Helpers,Services,Seo,Views}` | PC par, project folder mein | `composer install` phir `.\vendor\bin\phpunit` |
 | Mobile smoke test (Playwright, 3 phone sizes, screenshots) | `tests/e2e` | PC par | `cd tests/e2e; npm install; npx playwright install chromium; node mobile-check.mjs` |
 | Load test (Node script, 5 se 100 users) | `tests/load` | PC par (server par nahi) | `node tests/load/run-load.mjs --max 25` |
 | Haath se mobile test | `tests/MOBILE-CHECKLIST.md` | Phone par | list dekho |
@@ -19,6 +19,7 @@ composer install
 - `failOnWarning` on hai: koi PHP warning aaye to test fail hota hai, ye jaan boojh kar hai.
 - Naya test: `tests/<Folder>/<Name>Test.php`, namespace `Skoolyst\Tests\<Folder>`. DB chahiye to `TestDatabase::install()` se in-memory SQLite lo.
 - Scoring ka logic `app/Services/ScoringService.php` mein hai (controller ne wahi call karta hai).
+- `tests/Views/ViewRenderTest.php`: asli views ko jaali data (arrays) ke saath render karta hai, taake template compile ke masle (jaise `@section` mein bracket) deploy se pehle pakre jayen. Naya public page banao to uska ek render test yahan jodo. `@section('x', value)` ki line mein bracket/function call nahi (CLAUDE.md dekho).
 - Abhi test nahi hue: `AuthController::login` ka poora flow, mock test submit ka HTTP endpoint, trailing-slash 301 (`exit` karta hai).
 
 ## 2. Mobile smoke test (Playwright)
