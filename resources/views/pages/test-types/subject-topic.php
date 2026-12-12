@@ -2,9 +2,10 @@
 
 <?php
 $canonicalUrl = route('topics.show', $topic['slug']);
+$pageTitle = title_with_context($topic['name'] . ' MCQs', $testType['name'] . ' ' . $subject['name']);
 $metaDescription = $topic['name'] . ' MCQs for ' . $testType['name'] . ' ' . $subject['name'] . ' with answers and explanations on Skoolyst MCQs.';
 ?>
-@section('title', title_with_context($topic['name'] . ' MCQs', $testType['name'] . ' ' . $subject['name']))
+@section('title', $pageTitle)
 @section('meta_description', $metaDescription)
 @section('canonical', $canonicalUrl)
 
