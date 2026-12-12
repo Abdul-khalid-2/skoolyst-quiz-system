@@ -42,4 +42,23 @@ final class MetaTextTest extends TestCase {
             $this->assertStringContainsString('title_with_context(', (string) file_get_contents("$root/$file"), $file);
         }
     }
+
+    public function testSectionDirectiveLinesHaveNoParenthesesInTheValue(): void {
+        // View.php compiles `@section('name', value)` with a lazy regex that stops at the FIRST ")":
+        // a call like title_with_context(...) there breaks the page (error page on the live site).
+        // Compute the value in the PHP block above and pass a plain variable.
+        $dir = dirname(__DIR__, 2) . '/resources/views';
+        $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($dir, \FilesystemIterator::SKIP_DOTS));
+        $checked = 0;
+        foreach ($files as $file) {
+            if ($file->getExtension() !== 'php') continue;
+            foreach (file($file->getPathname()) as $n => $line) {
+                if (preg_match("/^\\s*@section\\('[^']+',\\s*(.+)\\)\\s*$/", $line, $m)) {
+                    $checked++;
+                    $this->assertStringNotContainsString(')', $m[1], $file->getPathname() . ':' . ($n + 1));
+                }
+            }
+        }
+        $this->assertGreaterThan(10, $checked);
+    }
 }

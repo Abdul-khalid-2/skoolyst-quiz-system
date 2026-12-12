@@ -1,9 +1,10 @@
 @extends('layouts.app')
 
 <?php
+$pageTitle = title_with_context($topic['name'] . ' MCQs with Answers', (string) $topic['subject_name']);
 $metaDescription = $topic['name'] . ' MCQs with answers and explanations. Practice ' . count($mcqs) . ' ' . $topic['subject_name'] . ' questions on Skoolyst MCQs.';
 ?>
-@section('title', title_with_context($topic['name'] . ' MCQs with Answers', (string) $topic['subject_name']))
+@section('title', $pageTitle)
 @section('meta_description', $metaDescription)
 
 @section('schema')
